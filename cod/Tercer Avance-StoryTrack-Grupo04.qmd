@@ -52,68 +52,224 @@ Gabriel Guevara Cornejo \quad Harol Arias Sánchez
 
 
 
-## Introducción
+# Introducción
 
-Las series de televisión pueden contar con numerosas temporadas y episodios, lo que dificulta recordar todos los acontecimientos importantes de la historia. Esto ocurre especialmente cuando una persona deja de ver una serie durante un timepo y, al retomarla, no recuerda con claridad lo sucedido en episodios anteriores. 
+Las series de televisión pueden contar con numerosas temporadas y episodios, lo que dificulta recordar todos los acontecimientos importantes de la historia. Esto ocurre especialmente cuando una persona deja de ver una serie durante un tiempo y, al retomarla, no recuerda con claridad lo sucedido en episodios anteriores. 
 
-Ante esta situación surge **Story Track**, un proyecto que busca desarrollar una herramienta que permite a los usuarios llevar un seguimiento de las series que ven, consultar su progreso y acceder a resúmenes de los episodios anteriores. Su finalidad es facilitar que las personas puedan retomar una serie sin necesidad de volver a ver capítulos completos para recordar los acontecimientos más relevantes. 
+Ante esta situación surge **StoryTrack**, un proyecto que busca desarrollar una herramienta que permita a los usuarios llevar un seguimiento de las series que ven, consultar su progreso y acceder a resúmenes de los episodios anteriores. Su finalidad es facilitar que las personas puedan retomar una serie sin necesidad de volver a ver capítulos completos para recordar los acontecimientos más relevantes. 
+
+Como caso de estudio, se utiliza la primera temporada de The Big Bang Theory, compuesta por 17 episodios, cuyos subtítulos en formato SRT se obtuvieron de OpenSubtitles. Estos archivos constituyen la fuente principal de información utilizada para desarrollar y evaluar el prototipo.
 
 Para desarrollar el proyecto se utiliza el lenguaje de programación R junto con herramientas de inteligencia artificial. Mediante R, se extrae y organiza la información de los archivos de subtítulos en formato .srt, mientras que la inteligencia artificial se utiliza para analizar y resumir el contenido de los diálogos. Esto permitirá generar resúmenes organizados por episodio, que el usuario podrá consultar según su avance en la serie. 
 
 De esta manera, StoryTrack busca ofrecer una solución práctica para dar seguimiento a las series de televisión, combinando el procesamiento de datos y la inteligencia artificial para facilitar el acceso a información sobre los episodios y sus acontecimientos principales. 
 
-## Objetivo general
+# Objetivo general
 
-Desarrollar una herramienta que facilite el segumiento de series de televisión, permitiendo al usuario consultar su progreso y recordar los acontecimientos más importantes de la historia mediante resúmenes generados con inteligencia artificial. 
+Desarrollar y evaluar una aplicación interactiva mediante R y Shiny que permita registrar el progreso del usuario, generar resúmenes y responder preguntas sobre la primera temporada de The Big Bang Theory, utilizando subtítulos procesados y un sistema de filtrado destinado a evitar spoilers.
 
-## Metodología
+# Metodología
 
-# Obtención y procesamiento de los subtítulos
+## Obtención y procesamiento de los subtítulos
 
-Para el desarrollo de StoryTrack se utilizaron únicamente los subtítulos de la serie *The Big Bang Theory*, con el propósito de trabajar con una base de datos más sencilla y delimitar el alcance del proyecto. Esto permitió concentrarse en las funciones principales de la herramienta. Los archivos utilizados se encuentran en formato .srt, el cual contiene  los diálogos de los episodios junto con sus respectivos tiempos de aparición. 
+Para desarrollar StoryTrack se utilizaron los subtítulos de los 17 episodios de la primera temporada de The Big Bang Theory, obtenidos de OpenSubtitles. Los archivos se encuentran en formato SRT y contienen diálogos con sus respectivas marcas temporales. Se conservaron los archivos originales y sus versiones procesadas en carpetas separadas.
 
-El procesamiento se realizó mediante el lenguaje de programación R. Para ello, se creó la función leer.subtitulos (), encargada de leer los archivos, identificar los bloques de subtítulos y extraer la información necesaria para construir una base de datos estructurada.
+El procesamiento se realizó en R mediante la función leer.subtitulos(), que identifica los bloques, extrae los diálogos y sus tiempos, y determina la temporada y el episodio a partir del nombre del archivo. Además, cuando existen etiquetas que identifican a los interlocutores, intenta reconocer al personaje correspondiente.
 
-A partir de los bloques de subtítulos se extrajeron nueve variables: nombre de la serie, temporada, episodio, número de bloque, tiempo de inicio, tiempo de finalización, personaje, texto y nombre del archivo original. La variable personaje se incorporó posteriormente para identificar a quién corresponde cada diálogo, cuando esta información se encuentra disponible en los subtítulos. 
+Los registros se consolidaron en una base de datos con nueve variables: serie, temporada, episodio, bloque, inicio, fin, personaje, texto y archivo. La identificación de personajes depende de la información disponible en los subtítulos, por lo que algunas atribuciones pueden requerir verificación.
 
-# Filtrado de la historia 
+## Filtrado de la historia 
 
-Posteriormente, se desarrolló la función filtrar.historia(), con el propósito de limitar la información disponible según el progreso del usuario en la serie y evitar que se revelen acontecimientos que todavía no ha visto. 
+Para restringir la información según el progreso del usuario, se implementó SpoilerGuard mediante la función filtrar.historia() y los controles de Shiny.
 
-Esta función recibe la base de datos de subtítulos y la información correspondiente a la serie, temporada y tiempo seleccionado por el usuario. Para realizar el filtrado, los tiempos de los subtítulos se convierten a segundos, lo que permite compararlos con el límite establecido. 
+El filtrado se realiza en dos etapas. Primero, la aplicación selecciona los subtítulos de los episodios marcados como vistos y, cuando corresponde, del episodio visto parcialmente. Luego, filtrar.historia() aplica el límite de temporada, episodio y tiempo, convirtiendo las marcas temporales a segundos para compararlas.
 
-De esta manera, se conservan los subtítulos de las temporadas y episodios anteriores al punto seleccionado, así como aquellos del episodio actual cuyo tiempo de finalización no supera el minuto indicado. Este procedimiento constituye la base del sistema denominado **Spoiler Guard**, encargado de restringir la información utilizada posterioremente por la inteligencia artificial. 
+Así, se conservan únicamente los registros permitidos por el progreso seleccionado, excluyendo los posteriores al límite establecido. Aunque este procedimiento restringe la información enviada al modelo, no garantiza por sí solo que las respuestas generadas estén libres de spoilers, por lo cual se generan pruebas específicas.
 
-# Creación del contexto
+## Creación del contexto
 
-Una vez filtrada la información, se desarrolló la función crear.contexto(), encargada de organizar los subtítulos seleccionados en un formato de texto que pueda utilizarse como entrada para la inteligencia artificial. 
+La función crear.contexto() transforma los registros filtrados en un texto estructurado para el modelo de inteligencia artificial. Cada registro contiene la temporada, el episodio, los tiempos de inicio y finalización, el personaje identificado, cuando está disponible, y el diálogo correspondiente.
 
-Para ello, se combinan los datos de cada regsitro, incluyendo la temporada, el episodio, los tiempos de inicio y finalización, el personaje identificado y el diálogo correspondiente. 
+Posteriormente, los registros se unen mediante saltos de línea, conservando las referencias necesarias para ubicar cada intervención. Esta función organiza la información, pero no identifica automáticamente los acontecimientos más relevantes ni verifica la exactitud de los diálogos.
 
-Posteriormente, los registros se unen en un único texto, se unen en un único texto, conservando la información necesaria para identificar a qué episodio y momento pertenece cada intervención. Así, se construye el contexto que se enviará a la inteligencia artificial, utilizando únicamente los subtítulos permitidos por el filtrado anterior. 
+## Desarrollo de la aplicación en Shiny 
 
-# Desarrollo de la aplicación en Shiny 
+Se desarrolló una aplicación interactiva mediante el paquete shiny de R, cuya estructura principal se encuentra en app.R. Incluye un catálogo de series, selección de temporadas y episodios y seguimiento del progreso del usuario. Aunque aparecen otras series como ejemplos, el procesamiento funcional se limita a la primera temporada de The Big Bang Theory.
 
-Para integrar las funciones anteriores, se desarrolló una aplicacion interactiva mediante la libreria shiny de R, cuya estructura principal se encuentra en el archivo app.R.
+La interfaz permite marcar episodios como vistos completamente, parcialmente o no vistos, indicar el minuto alcanzado y visualizar barras de progreso. Esta información se administra mediante estructuras reactivas de Shiny.
 
-Dentro de este archivo se incorporó la lectura y consolidación de los subtítulos procesados, así como un catálogo de series y una interfaz que permite seleccionar temporadas y episodios. Aunque el catálogo incluye otras series como ejemplos, el procesamiento de subtítulos se desarrolló utilizando *The Big Bang Theory*. La aplicación permite al usuario registrar su progreso.
+La función preparar_contexto(), definida en app.R, coordina la selección de episodios, ejecuta filtrar.historia() y utiliza crear.contexto() para generar el texto permitido. También devuelve la cantidad de registros y caracteres del contexto, que se utiliza para solicitar resúmenes o responder preguntas.
 
-Se integraron las funciones filtrar.historia () y crear.contexto(), de manera que la información utilizada para generar resúmenes o responder presguntas se ajuste al progreso registrado por el usuario. La interfaz también incorpora las opciones para solicitar resúmenes y realizar preguntas relacionadas con los personajes y acontecimientos de la serie. 
+## Integración con ChatGPT
 
-# Integración con ChatGPT
+La comunicación con ChatGPT se implementó mediante chatgpt_local.R, que gestiona la autenticación y las solicitudes al servicio. La conexión se inicia mediante una autorización en el navegador, con credenciales almacenadas localmente. Para este proceso se utilizan los paquetes httr2, openssl y curl.
 
-Finalmente, se desarrolló el archivo chatgpt_local.R, encargado de gestionar la conexión entre StoryTrack y ChatGPT. Este código implementa un procedimiento de autenticación para que el usuario pueda autorizar el acceso desde la aplicación. 
+Cuando el usuario solicita un resumen o formula una pregunta, la aplicación envía el contexto previamente filtrado junto con instrucciones mediante storytrack_chatgpt_response(). Estas indican que el modelo debe utilizar solamente los subtítulos disponibles, identificar acontecimientos relevantes y reconocer cuando la información es insuficiente.
 
-Una vez establecida la conexión, la aplicación está programada para enviar a ChatGPT el contexto previamente filtrado, junto con instrucciones específicas para generar resúmenes o responder preguntas sobre la serie.
-
-Las instrucciones establecen que las respuestas deben elaborarse utilizando únicamente la información proporcionada en los subtítulos, sin incorporar acontecimientos posteriores al progreso del usuario. Asimismo, se indica que, cuando la información disponible no permita responder una pregunta, debe señalarse esta limitación.
-
-De esta forma, se busca combinar el seguimiento de episodios con la generación de resúmenes y respuestas mediante inteligencia artificial, utilizando SpoilerGuard para limitar el contenido enviado según el avance del usuario.
+Sin embargo, las instrucciones no garantizan la ausencia de errores, información sin respaldo o spoilers. Por ello, la precisión y fidelidad de las respuestas deben evaluarse mediante pruebas específicas.
 
 \newpage
-# Resultados 
+# Resultados
 
-## Selección de capitulos y temporadas en Shiny
+
+
+## Caracterización de la base de datos
+
+```{r}
+#| label: tbl-caracterizacion
+#| tbl-cap: "Caracterización de los subtítulos originales y procesados"
+#| tbl-pos: H
+#| echo: false
+#| warning: false
+#| message: false
+#| cache: false
+
+library(tinytable)
+
+source("01_leer.subtitulos.R")
+
+cargar.subtitulos <- function(carpeta) {
+
+  archivos <- list.files(
+    path = file.path("..", "data", carpeta),
+    pattern = "\\.srt$",
+    full.names = TRUE
+  )
+
+  if (length(archivos) == 0) {
+    stop(paste("No se encontraron archivos SRT en:", carpeta))
+  }
+
+  datos <- lapply(archivos, leer.subtitulos)
+
+  do.call(rbind, datos)
+}
+
+datos.originales <- cargar.subtitulos("SubtitulosOriginales")
+datos.procesados <- cargar.subtitulos("SubtitulosProcesados")
+
+# Eliminar registros artificiales sin número de bloque
+
+datos.originales <- datos.originales[
+  !is.na(datos.originales$bloque),
+  ,
+  drop = FALSE
+]
+
+datos.procesados <- datos.procesados[
+  !is.na(datos.procesados$bloque),
+  ,
+  drop = FALSE
+]
+
+# Calcular los indicadores de cada base
+
+resumir.datos <- function(datos) {
+
+  sin.personaje <- sum(
+    is.na(datos$personaje) |
+      trimws(datos$personaje) == ""
+  )
+
+  bloques.unicos <- unique(
+    datos[, c("temporada", "episodio", "bloque")]
+  )
+
+  episodios.unicos <- unique(
+    datos[, c("temporada", "episodio")]
+  )
+
+  c(
+    episodios = nrow(episodios.unicos),
+    bloques = nrow(bloques.unicos),
+    registros = nrow(datos),
+    sin.personaje = sin.personaje,
+    porcentaje = 100 * sin.personaje / nrow(datos)
+  )
+}
+
+originales <- resumir.datos(datos.originales)
+procesados <- resumir.datos(datos.procesados)
+
+# Formato numérico para el informe
+
+formatear.valores <- function(x) {
+
+  c(
+    formatC(
+      x[1:4],
+      format = "f",
+      digits = 0,
+      big.mark = "."
+    ),
+    paste0(
+      formatC(
+        x[5],
+        format = "f",
+        digits = 2,
+        decimal.mark = ","
+      ),
+      " %"
+    )
+  )
+}
+
+# Construir la tabla
+
+tabla.caracterizacion <- data.frame(
+  Indicador = c(
+    "Episodios",
+    "Bloques con registros recuperados",
+    "Registros de diálogo",
+    "Registros sin etiqueta detectada",
+    "Porcentaje sin etiqueta"
+  ),
+  Originales = formatear.valores(originales),
+  Procesados = formatear.valores(procesados),
+  row.names = NULL
+)
+
+# Estilo de la tabla
+
+AZUL <- "#1F4E79"
+CLARO <- "#EAF1F8"
+
+tabla.caracterizacion |>
+  tt(
+    notes = paste(
+      "Fuente: elaboración propia a partir de",
+      "OpenSubtitles y los subtítulos procesados de StoryTrack."
+    ),
+    escape = TRUE,
+    theme = "striped"
+  ) |>
+  style_tt(
+    i = 0,
+    bold = TRUE,
+    color = "white",
+    background = AZUL
+  ) |>
+  style_tt(
+    j = 1,
+    bold = TRUE
+  ) |>
+  style_tt(
+    j = 2:3,
+    align = "r"
+  ) |>
+  style_tt(
+    i = 1,
+    background = CLARO
+  )
+```
+
+La @tbl-caracterizacion presenta las principales características de los subtítulos originales y procesados de la primera temporada de *The Big Bang Theory*. Ambas versiones contienen 17 episodios y 6.284 bloques en los archivos SRT. Sin embargo, la función de lectura recuperó registros de 6.274 bloques originales y 6.283 procesados. Esta diferencia se relaciona con expresiones terminadas en dos puntos que pueden ser interpretadas incorrectamente como etiquetas de personajes, ocasionando la omisión de algunos diálogos.
+
+Asimismo, la cantidad de registros aumenta de 6.285 a 6.715 después del procesamiento, mientras que el porcentaje sin etiqueta detectada disminuye del 99,14 % al 0,49 %. Estos resultados reflejan una mayor disponibilidad de información sobre los interlocutores, aunque no garantizan que todas las atribuciones sean correctas. Por tanto, el procesamiento facilita las consultas sobre personajes, pero presenta limitaciones que deben considerarse al evaluar la calidad de los datos.
+
+
+
+## Selección de capítulos y temporadas en Shiny
 
 ![Selección del progreso del usuario en StoryTrack.](../res/selección.progreso.png){#fig-progreso width=85%}
 
@@ -125,9 +281,9 @@ Como se observa en la Figura 1, la interfaz permite registrar el progreso del us
 
 En la Figura 2 se observa que StoryTrack genera un recap de los acontecimientos ocurridos desde el inicio de la serie hasta el minuto 10:00 del episodio 4. El resumen incluye eventos y personajes presentes dentro de ese intervalo, sin incorporar acontecimientos posteriores al punto establecido. Esto ocurre porque, antes de enviar la información al modelo de inteligencia artificial, R filtra los subtítulos según la temporada, episodio y tiempo seleccionados por el usuario. Por lo tanto, el resultado evidencia que la aplicación puede generar recordatorios contextualizados de la historia manteniendo el límite de spoilers definido por el usuario.
 
-## Generación del recap sin spoilers hasta el episodio 17 (Toda la primera temporada)
+## Generación del recap sin spoilers hasta el episodio 17 (toda la primera temporada)
 
-![Recap generado por StoryTrack hasta T1:E7.](../res/recap.E17.png){#fig-recap width=90% fig-pos="H"}
+![Recap generado por StoryTrack hasta T1:E17.](../res/recap.E17.png){#fig-recap width=90% fig-pos="H"}
 
 Al marcar como vista toda la primera temporada, se observa en la Figura 3 que el recap incorpora una cantidad considerablemente mayor de acontecimientos, personajes y cambios en las relaciones entre ellos. A diferencia del resumen generado hasta el episodio 4, este resultado incluye información proveniente de los episodios posteriores porque el filtro permite utilizar todos los subtítulos comprendidos hasta el episodio 17. La comparación entre ambos resultados demuestra que el recap se adapta dinámicamente al progreso registrado por el usuario, lo cual permite que StoryTrack produzca resúmenes acordes con diferentes niveles de avance en una misma serie.
 
@@ -143,14 +299,14 @@ La Figura 4 muestra la respuesta obtenida al consultar por la relación entre Pe
 
 Cuando se amplía el progreso hasta el episodio 17, la respuesta presentada en la Figura 5 muestra una evolución en la relación entre Penny y Leonard que no aparecía en la consulta limitada al episodio 4. Esto ocurre porque el sistema dispone ahora de nuevos diálogos y acontecimientos correspondientes a los episodios posteriores, los cuales son incorporados al contexto utilizado por la inteligencia artificial. Al comparar las Figuras 4 y 5 se evidencia que una misma pregunta puede producir respuestas diferentes según el progreso del usuario, confirmando que la aplicación actualiza el contexto disponible sin recurrir a información posterior al límite seleccionado.
 
-## Buscar escenas hasta el E17
+## Búsqueda de escenas hasta el episodio 17
 
 
 ![Encontrar escena hasta T1:E17.](../res/missy.E15.png){#fig-recap width=90% fig-pos="H"}
 
 En la Figura 6 se observa que, al consultar en qué episodio aparece Missy Cooper teniendo habilitada toda la primera temporada, StoryTrack identifica correctamente su aparición en el episodio 15. Este resultado se produce porque los subtítulos correspondientes a dicho episodio forman parte de la información permitida por el filtro y contienen referencias explícitas al personaje. La respuesta demuestra que la aplicación puede localizar información específica dentro del contenido previamente visto y utilizarla para responder consultas concretas del usuario.
 
-## Buscar escenas hasta el 14
+## Búsqueda de escenas hasta el episodio 14
 
 ![Encontrar escena hasta T1:E14.](../res/missy.sin.E15.png){#fig-recap width=90% fig-pos="H"}
 
