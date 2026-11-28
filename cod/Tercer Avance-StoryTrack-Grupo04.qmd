@@ -267,6 +267,77 @@ La @tbl-caracterizacion presenta las principales características de los subtít
 
 Asimismo, la cantidad de registros aumenta de 6.285 a 6.715 después del procesamiento, mientras que el porcentaje sin etiqueta detectada disminuye del 99,14 % al 0,49 %. Estos resultados reflejan una mayor disponibilidad de información sobre los interlocutores, aunque no garantizan que todas las atribuciones sean correctas. Por tanto, el procesamiento facilita las consultas sobre personajes, pero presenta limitaciones que deben considerarse al evaluar la calidad de los datos.
 
+## Validación de las respuestas de StoryTrack
+
+```{r}
+#| label: preparar-validacion
+#| echo: false
+#| warning: false
+#| message: false
+
+source("validacion_storytrack.R")
+```
+
+```{r}
+#| label: tbl-preguntas-concretas
+#| tbl-cap: "Validación de respuestas a preguntas concretas"
+#| tbl-pos: H
+#| echo: false
+#| warning: false
+#| message: false
+
+preguntas.concretas <- c(
+  "¿A qué son alérgicos Howard y Leonard?",
+  "¿Por qué despidieron a Sheldon de su trabajo?",
+  "¿Dónde trabaja Penny?",
+  "¿De qué se disfrazan Sheldon, Leonard, Raj, Howard y Penny en Halloween?",
+  "¿Qué dificultad tiene Raj para comunicarse con las mujeres?",
+  "¿Cómo se llama la amiga de Penny que viene de Omaha, Nebraska?",
+  "¿Cómo se llama la mujer con la que los padres de Raj intentan arreglarle un matrimonio?",
+  "¿Quién es Leopold para Sheldon?",
+  "¿Cómo se llama el joven prodigio del que Sheldon siente celos?",
+  "¿Cuántos idiomas sabe hablar Howard y cuáles son?"
+)
+
+# Se generaron las respuestas con el programa y se guardaron en un csv, por medio de la consola.
+# Esto usando la función en el script validacion_storytrack.R
+resultados.concretos <- read.csv(
+  "../data/validacion_concretas.csv",
+  fileEncoding = "UTF-8"
+)
+
+crear.tabla(
+  resultados.concretos$Pregunta,
+  resultados.concretos$Respuesta
+)
+```
+
+La @tbl-preguntas-concretas presenta las respuestas obtenidas al realizar diez preguntas concretas a StoryTrack, utilizando los subtítulos de los 17 episodios de la primera temporda de *The Big Bang Theory*. El objetivo de esta prueba es evaluar la capacidad de la aplicación para recuperar información específica sobre personajes, características y acontecimientos de la serie mediante respuestas claras y concisas. El formato de la tabla facilita la lectura y la comparación directa entre las preguntas y sus respectivas respuestas, permitiendo identificar posibles errores o limitaciones. Estos resultados reflejan la utilidad de StoryTrack para resolver dudas sin necesidad de volver a visualizar episodios completos. 
+
+## Validación de la precisión temporal
+
+```{r}
+#| label: tbl-precision-temporal
+#| tbl-cap: "Validación de la precisión temporal de StoryTrack"
+#| tbl-pos: H0
+#| echo: false
+#| warning: false
+#| message: false
+
+preguntas.temporales <- c(
+  "¿En qué episodio y minuto Leonard y Sheldon se encuentran con Kurt, el exnovio de Penny?",
+  "¿En qué episodio y minuto Leonard y Leslie Winkle se besan por primera vez?",
+  "¿En qué episodio y minuto Leonard y Penny se besan por primera vez?",
+  "¿Cómo se llama la madre de Sheldon y en qué episodio y minuto aparece por primera vez?",
+  "¿Cómo se llama la hermana de Sheldon y en qué episodio y minuto aparece por primera vez?",
+  "¿En qué episodio y minuto Raj le habla directamente a Penny por primera vez?",
+  "¿En qué episodio y minuto comienza la competencia de física entre los dos equipos?",
+  "¿En qué episodio y minuto despiden a Sheldon de su trabajo?",
+  "¿En qué episodio y minuto Sheldon conoce al joven prodigio del que siente celos?",
+  "¿En qué episodio y minuto Sheldon presenta a Leopold como su primo?"
+)
+```
+
 
 
 ## Selección de capítulos y temporadas en Shiny
