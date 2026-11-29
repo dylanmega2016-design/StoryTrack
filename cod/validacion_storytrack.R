@@ -9,7 +9,8 @@ source("03_crear.contexto.R")
 # Recibe un vector de preguntas y otro de respuestas
 # Devuelve la tabla con formato personalizado 
 
-crear.tabla <- function(preguntas, respuestas){
+crear.tabla <- function(preguntas, respuestas,
+                        ancho = c(0.40, 0.60)){
   
   tabla <- data.frame(
     Pregunta = preguntas,
@@ -25,7 +26,7 @@ crear.tabla <- function(preguntas, respuestas){
       notes = "Fuente: elaboración propia mediante StoryTrack.",
       escape = TRUE,
       theme = "striped",
-      width = c(0.40, 0.60)
+      width = ancho
     ) |>
     style_tt(
       i = 0,
