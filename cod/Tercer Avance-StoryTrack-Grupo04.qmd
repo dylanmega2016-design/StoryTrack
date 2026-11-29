@@ -314,22 +314,42 @@ preguntas.concretas <- c(
 
 # Se generaron las respuestas con el programa y se guardaron en un csv, por medio de la consola.
 # Esto usando la función en el script validacion_storytrack.R
+
+# Lectura de las respuestas originales
+
 resultados.concretos <- read.csv(
   "../data/validacion_concretas.csv",
   fileEncoding = "UTF-8"
 )
 
+# Respuestas resumidas
+
+respuestas.concretas.resumidas <- c(
+  "Howard: maní. Leonard: intolerancia a la lactosa.",
+  "Por insultar al Dr. Eric Gablehauser.",
+  "Fábrica de Pasteles de Queso (mesera).",
+  "Efecto Doppler, Frodo, Thor, Robin Hood (dice ser Peter Pan) y gata, respectivamente.",
+  "Se queda mudo; normalmente logra hablarles tras beber alcohol.",
+  "Christy Vanderbelt.",
+  "Lalita Gupta.",
+  "Primo ficticio interpretado por Toby Loobenfeld.",
+  "Dennis Kim.",
+  "Seis identificados: inglés, francés, ruso, árabe, farsi y mandarín. Fluidez no confirmada."
+)
+
+# Construcción de la tabla resumida
+
 crear.tabla(
   resultados.concretos$Pregunta,
-  resultados.concretos$Respuesta,
-  ancho = c(0.45, 0.55)
+  respuestas.concretas.resumidas,
+  ancho = c(0.55, 0.45)
 ) |>
-  theme_latex(
+  tinytable::theme_latex(
     inner = "rowsep = 0.5pt, colsep = 3pt"
   )
 ```
 
-La @tbl-preguntas-concretas presenta las respuestas obtenidas al realizar diez preguntas concretas a StoryTrack, utilizando los subtítulos de los 17 episodios de la primera temporada de *The Big Bang Theory*. El objetivo de esta prueba es evaluar la capacidad de la aplicación para recuperar información específica sobre personajes, características y acontecimientos de la serie mediante respuestas claras y concisas. El formato de la tabla facilita la lectura y la comparación directa entre las preguntas y sus respectivas respuestas, permitiendo identificar posibles errores o limitaciones. Estos resultados reflejan la utilidad de StoryTrack para resolver dudas sin necesidad de volver a visualizar episodios completos. 
+La Tabla 2 presenta los resultados obtenidos al realizar diez preguntas concretas a StoryTrack, utilizando los subtítulos de los 17 episodios de la primera temporada de *The Big Bang Theory*. Esta prueba busca evaluar la capacidad de la aplicación para recuperar información específica sobre personajes y acontecimientos de la serie. La presentación resumida facilita la lectura, la comparación y la identificación de posibles errores, mientras que las respuestas completas se conservan en la @tbl-validacion-concretas-completa del anexo. Estos resultados reflejan la utilidad de StoryTrack para resolver dudas sin necesidad de volver a visualizar episodios completos.
 
 ## Validación de la precisión temporal
 
@@ -398,49 +418,51 @@ La @tbl-precision-temporal-resumida presenta los resultados obtenidos al realiza
 
 ## Selección de capítulos y temporadas en Shiny
 
-![Selección del progreso del usuario en StoryTrack.](../res/selección.progreso.png){#fig-progreso width=75% fig-pos="H"}
-
 Como se observa en la Figura 1, la interfaz permite registrar el progreso del usuario tanto mediante capítulos vistos completamente como mediante un punto específico dentro de un episodio. En el ejemplo mostrado, el usuario ha completado los tres primeros episodios y ha avanzado hasta el minuto 10:00 del episodio 4. Esto ocurre porque Shiny almacena el episodio seleccionado y el tiempo indicado por el usuario, información que posteriormente utiliza el sistema para establecer el límite de contenido permitido. Este resultado es relevante para el objetivo de StoryTrack, ya que permite determinar con precisión hasta qué punto de la historia puede utilizarse información sin revelar acontecimientos posteriores.
 
 ## Generación del recap sin spoilers hasta el episodio 4, minuto 10
 
 En la Figura 2 se observa que StoryTrack genera un recap de los acontecimientos ocurridos desde el inicio de la serie hasta el minuto 10:00 del episodio 4. El resumen incluye eventos y personajes presentes dentro de ese intervalo, sin incorporar acontecimientos posteriores al punto establecido. Esto ocurre porque, antes de enviar la información al modelo de inteligencia artificial, R filtra los subtítulos según la temporada, episodio y tiempo seleccionados por el usuario. Por lo tanto, el resultado evidencia que la aplicación puede generar recordatorios contextualizados de la historia manteniendo el límite de spoilers definido por el usuario.
 
-![Recap generado por StoryTrack hasta T1:E4, minuto 10:00.](../res/recap.E4.png){#fig-recap-e4 width=75% fig-pos="H"}
-
 ## Generación del recap sin spoilers hasta el episodio 17 (toda la primera temporada)
 
 Al marcar como vista toda la primera temporada, se observa en la Figura 3 que el recap incorpora una cantidad considerablemente mayor de acontecimientos, personajes y cambios en las relaciones entre ellos. A diferencia del resumen generado hasta el episodio 4, este resultado incluye información proveniente de los episodios posteriores porque el filtro permite utilizar todos los subtítulos comprendidos hasta el episodio 17. La comparación entre ambos resultados demuestra que el recap se adapta dinámicamente al progreso registrado por el usuario, lo cual permite que StoryTrack produzca resúmenes acordes con diferentes niveles de avance en una misma serie.
-
-![Recap generado por StoryTrack hasta T1:E17.](../res/recap.E17.png){#fig-recap-e17 width=75% fig-pos="H"}
 
 ## Respuesta sobre la relación de dos personajes hasta el episodio 4
 
 La Figura 4 muestra la respuesta obtenida al consultar por la relación entre Penny y Leonard utilizando únicamente información disponible hasta el episodio 4. La respuesta describe una relación todavía basada principalmente en amistad, atracción e incertidumbre, sin mencionar acontecimientos que ocurren posteriormente en la temporada. Esto sucede porque la consulta se responde utilizando únicamente los subtítulos que superaron el filtro correspondiente al progreso seleccionado. El resultado demuestra que StoryTrack no solamente puede generar resúmenes generales, sino también responder preguntas específicas sobre personajes y relaciones respetando el punto de avance del usuario.
 
-![Pregunta sobre relación entre personajes hasta T1:E4.](../res/relacion.penny.leonard.E4.png){#fig-relacion-e4 width=75% fig-pos="H"}
-
 ## Respuesta sobre la relación de dos personajes hasta el episodio 17 (Toda la primera temporada)
 
 Cuando se amplía el progreso hasta el episodio 17, la respuesta presentada en la Figura 5 muestra una evolución en la relación entre Penny y Leonard que no aparecía en la consulta limitada al episodio 4. Esto ocurre porque el sistema dispone ahora de nuevos diálogos y acontecimientos correspondientes a los episodios posteriores, los cuales son incorporados al contexto utilizado por la inteligencia artificial. Al comparar las Figuras 4 y 5 se evidencia que una misma pregunta puede producir respuestas diferentes según el progreso del usuario, confirmando que la aplicación actualiza el contexto disponible sin recurrir a información posterior al límite seleccionado.
 
-![Pregunta sobre relación entre personajes hasta T1:E17.](../res/relacion.penny.leonard.E17.png){#fig-relacion-e17 width=75% fig-pos="H"}
-
 ## Validación del sistema SpoilerGuard
-
-::: {#fig-spoilerguard layout-ncol=1 fig-pos="H"}
-
-![Progreso hasta T1:E17.](../res/missy.E15.png){#fig-missy17 width=95%}
-
-![Progreso hasta T1:E14.](../res/missy.sin.E15.png){#fig-missy14 width=95%}
-
-Comparación de respuestas según el progreso del usuario. Fuente: elaboración propia mediante StoryTrack.
-
-:::
 
 Para evaluar el funcionamiento de SpoilerGuard, se realizó una misma consulta sobre la aparición de Missy Cooper considerando dos niveles de avance. Como se observa en la @fig-spoilerguard, al habilitar toda la primera temporada, StoryTrack identificó correctamente el episodio 15, mientras que, al limitar el progreso hasta el episodio 14, indicó que la información disponible era insuficiente. La comparación de ambos resultados evidencia que, en esta prueba, la aplicación ajusta sus respuestas al progreso del usuario y evita revelar acontecimientos posteriores al límite establecido.
 
 Para la validación de los resultados obtenidos, se recurrió al conocimiento previo de los integrantes del grupo, quienes han visualizado la primera temporada de *The Big Bang Theory*. Esto permitió evaluar la veracidad y coherencia de las respuestas generadas por StoryTrack, considerando los personajes, acontecimientos y referencias temporales de la serie. Si bien este procedimiento permitió valorar el desempeño de la aplicación, se reconoce que constituye una validación manual basada en el conocimiento de los integrantes del grupo.
+
+## Evidencias gráficas del funcionamiento de StoryTrack
+
+![Selección del progreso del usuario en StoryTrack.](../res/selección.progreso.png){#fig-progreso width=65% fig-pos="H"}
+
+![Recap generado por StoryTrack hasta T1:E4, minuto 10:00.](../res/recap.E4.png){#fig-recap-e4 width=65% fig-pos="H"}
+
+![Recap generado por StoryTrack hasta T1:E17.](../res/recap.E17.png){#fig-recap-e17 width=63% fig-pos="H"}
+
+![Pregunta sobre relación entre personajes hasta T1:E4.](../res/relacion.penny.leonard.E4.png){#fig-relacion-e4 width=60% fig-pos="H"}
+
+![Pregunta sobre relación entre personajes hasta T1:E17.](../res/relacion.penny.leonard.E17.png){#fig-relacion-e17 width=60% fig-pos="H"}
+
+::: {#fig-spoilerguard layout-ncol=1 fig-pos="H"}
+
+![Progreso hasta T1:E17.](../res/missy.E15.png){#fig-missy17 width=85%}
+
+![Progreso hasta T1:E14.](../res/missy.sin.E15.png){#fig-missy14 width=85%}
+
+Comparación de respuestas según el progreso del usuario. Fuente: elaboración propia mediante StoryTrack.
+
+:::
 
 # Limitaciones 
 
@@ -516,5 +538,18 @@ crear.tabla(
 )
 ```
 
+## Respuestas completas de la validación de preguntas concretas
+
+```{r}
+#| label: tbl-validacion-concretas-completa
+#| tbl-cap: "Respuestas completas a preguntas concretas generadas por StoryTrack"
+#| tbl-pos: H
+
+crear.tabla(
+  resultados.concretos$Pregunta,
+  resultados.concretos$Respuesta,
+  ancho = c(0.40, 0.60)
+)
+```
 
 
