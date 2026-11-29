@@ -24,11 +24,28 @@ Desarrollar y evaluar una aplicación interactiva mediante R y Shiny que permita
 
 ## Estructura del proyecto
 
-- `cod/`: scripts de R, aplicación Shiny e informes.
-- `data/`: subtítulos originales, procesados y resultados de validación.
-- `info/`: documentación del proyecto.
-- `config/`: archivos de configuración.
-- `res/`: capturas de la aplicación e informe final en PDF.
+StoryTrack se organiza en las siguientes carpetas:
+
+- `cod/`: scripts de R, aplicación Shiny y documentos Quarto.
+- `data/`: subtítulos originales, subtítulos procesados y resultados de validación.
+- `info/`: fuentes, documentación e información metodológica.
+- `config/`: carpeta reservada para configuraciones.
+- `res/`: capturas de pantalla e informes generados.
+
+### Scripts principales
+
+| Archivo | Función |
+|---|---|
+| `01_leer.subtitulos.R` | Lee los subtítulos SRT y los transforma en datos estructurados. |
+| `02_filtrar.historia.R` | Filtra los subtítulos según el progreso del usuario. |
+| `03_crear.contexto.R` | Construye el texto que se proporciona a la inteligencia artificial. |
+| `04_chatgpt.local.R` | Gestiona la autenticación y la comunicación con ChatGPT. |
+| `05_validar.storytrack.R` | Prepara y presenta las pruebas de validación del proyecto. |
+| `app.R` | Ejecuta la interfaz interactiva desarrollada con Shiny. |
+
+Los scripts 01, 02, 03 y 04 son utilizados por la aplicación.
+El script 05 se utiliza para la validación del proyecto
+y puede ejecutarse de forma independiente.
 
 ## Requisitos
 
