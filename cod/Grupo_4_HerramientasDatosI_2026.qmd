@@ -444,9 +444,9 @@ Sin embargo, este resultado debe interpretarse con cautela. En la validación te
 
 ![*Recap* generado por StoryTrack hasta T1:E17. Fuente: elaboración propia mediante StoryTrack.](../res/recap.E17.png){#fig-recap-e17 width=42% fig-pos="H"}
 
-![Pregunta sobre relación entre personajes hasta T1:E4. Fuente: elaboración propia mediante StoryTrack.](../res/relacion.penny.leonard.E4.png){#fig-relacion-e4 width=48% fig-pos="H"}
+![Pregunta sobre la relación entre personajes hasta T1:E4. Fuente: elaboración propia mediante StoryTrack.](../res/relacion.penny.leonard.E4.png){#fig-relacion-e4 width=48% fig-pos="H"}
 
-![Pregunta sobre relación entre personajes hasta T1:E17. Fuente: elaboración propia mediante StoryTrack.](../res/relacion.penny.leonard.E17.png){#fig-relacion-e17 width=48% fig-pos="H"}
+![Pregunta sobre la relación entre personajes hasta T1:E17. Fuente: elaboración propia mediante StoryTrack.](../res/relacion.penny.leonard.E17.png){#fig-relacion-e17 width=48% fig-pos="H"}
 
 
 ::: {#fig-spoilerguard layout-ncol=1 fig-pos="H"}
