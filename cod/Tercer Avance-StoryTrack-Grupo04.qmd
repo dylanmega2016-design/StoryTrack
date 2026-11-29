@@ -338,7 +338,45 @@ preguntas.temporales <- c(
 )
 ```
 
+```{r}
+#| label: tbl-precision-temporal-resumida
+#| tbl-cap: "Identificación temporal de acontecimientos mediante StoryTrack"
+#| tbl-pos: H
+#| echo: false
+#| warning: false
+#| message: false
 
+# Cargar los resultados originales
+
+resultados.temporales <- read.csv(
+  "../data/validacion_temporales.csv",
+  fileEncoding = "UTF-8"
+)
+
+# Sintetizar las respuestas obtenidas
+
+respuestas.resumidas <- c(
+  "E01 - 18:56 (intercomunicador: 17:40)",
+  "E03 - 07:00",
+  "E06 - 18:02 a 18:16",
+  "Mary Cooper, E04 - 10:35",
+  "Missy, E15 - 00:39 (primer diálogo: 01:03)",
+  "E08 - 09:17",
+  "E13 - 16:09",
+  "E04 - 02:36 (mención del despido)",
+  "Dennis Kim, E12 - 00:57",
+  "E10 - 16:55"
+)
+
+# Presentar la tabla resumida
+
+crear.tabla(
+  resultados.temporales$Pregunta,
+  respuestas.resumidas
+)
+```
+
+La @tbl-precision-temporal-resumida presenta los resultados obtenidos al realizar diez preguntas orientadas a la localización temporal de acontecimientos de la primera temporada de *The Big Bang Theory*. El objetivo de esta prueba es evaluar la capacidad de StoryTrack para identificar el episodio y minuto en que ocurre un acontecimiento específico. Tras verificar las respuestas con el contenido original de la serie, se determinó que StoryTrack respondió correctamente las diez preguntas, obteniendo un porcentaje de acierto del 100 % en esta prueba. La presentación resumida de las respuestas facilita la lectura y comparación de los resultados, mientras que las respuestas completas se conservan en la @tbl-validacion-temporal-completa del anexo. Esta funcionalidad es relevante porque permite al usuario localizar escenas de interés sin necesidad de revisar episodios completos. 
 
 ## Selección de capítulos y temporadas en Shiny
 
@@ -370,18 +408,21 @@ La Figura 4 muestra la respuesta obtenida al consultar por la relación entre Pe
 
 Cuando se amplía el progreso hasta el episodio 17, la respuesta presentada en la Figura 5 muestra una evolución en la relación entre Penny y Leonard que no aparecía en la consulta limitada al episodio 4. Esto ocurre porque el sistema dispone ahora de nuevos diálogos y acontecimientos correspondientes a los episodios posteriores, los cuales son incorporados al contexto utilizado por la inteligencia artificial. Al comparar las Figuras 4 y 5 se evidencia que una misma pregunta puede producir respuestas diferentes según el progreso del usuario, confirmando que la aplicación actualiza el contexto disponible sin recurrir a información posterior al límite seleccionado.
 
-## Búsqueda de escenas hasta el episodio 17
+## Validación del sistema SpoilerGuard
 
+::: {#fig-spoilerguard layout-ncol=2 fig-pos="H"}
 
-![Encontrar escena hasta T1:E17.](../res/missy.E15.png){#fig-recap width=90% fig-pos="H"}
+![Progreso hasta T1:E17.](../res/missy.E15.png){#fig-missy17}
 
-En la Figura 6 se observa que, al consultar en qué episodio aparece Missy Cooper teniendo habilitada toda la primera temporada, StoryTrack identifica correctamente su aparición en el episodio 15. Este resultado se produce porque los subtítulos correspondientes a dicho episodio forman parte de la información permitida por el filtro y contienen referencias explícitas al personaje. La respuesta demuestra que la aplicación puede localizar información específica dentro del contenido previamente visto y utilizarla para responder consultas concretas del usuario.
+![Progreso hasta T1:E14.](../res/missy.sin.E15.png){#fig-missy14}
 
-## Búsqueda de escenas hasta el episodio 14
+Comparación de respuestas según el progreso del usuario.
 
-![Encontrar escena hasta T1:E14.](../res/missy.sin.E15.png){#fig-recap width=90% fig-pos="H"}
+:::
 
-La Figura 7 presenta la misma consulta anterior, pero limitando el progreso del usuario hasta el episodio 14. En este caso, StoryTrack indica que no puede confirmar la aparición de Missy Cooper con la información disponible. La diferencia con la Figura 6 ocurre porque el episodio 15, donde aparece el personaje, queda fuera del conjunto de subtítulos permitido y, por lo tanto, esa información no es enviada al modelo de inteligencia artificial. Este resultado constituye una prueba directa del funcionamiento de SpoilerGuard, ya que demuestra que la aplicación restringe las respuestas según el progreso del usuario y evita revelar información correspondiente a episodios posteriores.
+Para evaluar el funcionamiento de SpoilerGuard, se realizó una misma consulta sobre la aparición de Missy Cooper considerando dos niveles de avance. Como se observa en la @fig-spoilerguard, al habilitar toda la primera temporada, StoryTrack identificó correctamente el episodio 15, mientras que, al limitar el progreso hasta el episodio 14, indicó que la información disponible era insuficiente. La comparación de ambos resultados evidencia que, en esta prueba, la aplicación ajusta sus respuestas al progreso del usuario y evita revelar acontecimientos posteriores al límite establecido.
+
+Para la validación de los resultados obtenidos, se recurrió al conocimiento previo de los integrantes del grupo, quienes han visualizado la primera temporada de *The Big Bang Theory*. Esto permitió evaluar la veracidad y coherencia de las respuestas generadas por StoryTrack, considerando los personajes, acontecimientos y referencias temporales de la serie. Si bien este procedimiento permitió valorar el desempeño de la aplicación, se reconoce que constituye una validación manual basada en el conocimiento de los integrantes del grupo.
 
 # Limitaciones 
 
@@ -397,6 +438,20 @@ OpenAI. (2026). ChatGPT [Modelo de lenguaje de gran escala]. https://chatgpt.com
 
 https://github.com/dylanmega2016-design/StoryTrack.git
 
+## Respuestas completas de la validación temporal
+```{r}
+#| label: tbl-validacion-temporal-completa
+#| tbl-cap: "Respuestas completas generadas por StoryTrack durante la validación temporal"
+#| tbl-pos: H
+#| echo: false
+#| warning: false
+#| message: false
+
+crear.tabla(
+  resultados.temporales$Pregunta,
+  resultados.temporales$Respuesta
+)
+```
 
 
 
