@@ -106,7 +106,7 @@ Se desarrolló una aplicación interactiva mediante el paquete shiny (Chang et a
 
 La interfaz permite marcar episodios como vistos completamente, parcialmente o no vistos, indicar el minuto alcanzado y visualizar barras de progreso. Esta información se administra mediante estructuras reactivas de Shiny.
 
-La función preparar_contexto(), definida en app.R, coordina la selección de episodios, ejecuta filtrar.historia() y utiliza crear.contexto() para generar el texto permitido. También devuelve la cantidad de registros y caracteres del contexto; este texto se utiliza para solicitar resúmenes o responder preguntas.
+La función preparar.contexto(), definida en app.R, coordina la selección de episodios, ejecuta filtrar.historia() y utiliza crear.contexto() para generar el texto permitido. También devuelve la cantidad de registros y caracteres del contexto; este texto se utiliza para solicitar resúmenes o responder preguntas.
 
 ## Integración con ChatGPT
 
@@ -284,7 +284,7 @@ Asimismo, la cantidad de registros aumenta de 6.285 a 6.715 después del procesa
 #| warning: false
 #| message: false
 
-source("validacion_storytrack.R")
+source("05_validar.storytrack.R")
 ```
 
 ```{r}
