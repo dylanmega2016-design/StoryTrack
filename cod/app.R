@@ -29,7 +29,7 @@ raiz.proyecto <- local({
 source(file.path(raiz.proyecto, "cod", "01_leer.subtitulos.R"), encoding = "UTF-8")
 source(file.path(raiz.proyecto, "cod", "02_filtrar.historia.R"), encoding = "UTF-8")
 source(file.path(raiz.proyecto, "cod", "03_crear.contexto.R"), encoding = "UTF-8")
-source(file.path(raiz.proyecto, "cod", "chatgpt_local.R"), encoding = "UTF-8")
+source(file.path(raiz.proyecto, "cod", "04_chatgpt.local.R"), encoding = "UTF-8")
 
 # Leer una sola vez los subtítulos procesados al iniciar la aplicación.
 carpeta.subtitulos <- file.path(raiz.proyecto, "data", "SubtitulosProcesados")
@@ -490,11 +490,11 @@ server <- function(input, output, session) {
   auth.flow$server <- NULL
   auth.flow$pending <- NULL
   auth.flow$result <- NULL
-  cuenta.chatgpt <- reactiveVal(storytrack_read_json(storytrack_profile_path()))
+  cuenta.chatgpt <- reactiveVal(leer.archivo.json(ruta.archivo.sesion()))
 
   observeEvent(input$conectar_chatgpt, {
     tryCatch({
-      storytrack_begin_signin(auth.flow)
+      iniciar.sesion.chatgpt(auth.flow)
       showNotification("Se abrió el navegador para autorizar StoryTrack con ChatGPT.", duration = 6)
     }, error = function(e) {
       showNotification(conditionMessage(e), type = "error", duration = NULL)
@@ -508,7 +508,7 @@ server <- function(input, output, session) {
     callback <- auth.flow$result
     auth.flow$result <- NULL
     tryCatch({
-      perfil <- storytrack_finish_signin(auth.flow, callback)
+      perfil <- completar.sesion.chatgpt(auth.flow, callback)
       cuenta.chatgpt(perfil)
       showNotification(paste("ChatGPT conectado:", perfil$email), duration = 8)
     }, error = function(e) {
@@ -521,7 +521,7 @@ server <- function(input, output, session) {
   })
 
   observeEvent(input$desconectar_chatgpt, {
-    unlink(storytrack_profile_path())
+    unlink(ruta.archivo.sesion())
     cuenta.chatgpt(NULL)
     showNotification("Se quitó la sesión guardada en este equipo. También puedes revocar el acceso desde los ajustes de ChatGPT.", duration = 8)
   })
@@ -962,7 +962,7 @@ server <- function(input, output, session) {
     }
     texto <- tryCatch({
       withProgress(message = "Generando recap sin spoilers…", value = 0, {
-        storytrack_chatgpt_response(
+        generar.respuesta.chatgpt(
           perfil,
           instructions = paste(
             "Eres StoryTrack, un asistente para resumir series sin spoilers.",
@@ -1026,7 +1026,7 @@ server <- function(input, output, session) {
     }
     texto <- tryCatch({
       withProgress(message = "Respondiendo sin spoilers…", value = 0, {
-        storytrack_chatgpt_response(
+        generar.respuesta.chatgpt(
           perfil,
           instructions = paste(
             "Eres StoryTrack, un asistente sobre personajes y tramas de series.",

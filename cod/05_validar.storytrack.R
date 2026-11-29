@@ -1,7 +1,7 @@
 # Se crea la función para validar calidad del programa
 library(tidyverse)
 library(tinytable)
-source("chatgpt_local.R")
+source("04_chatgpt.local.R")
 source("01_leer.subtitulos.R")
 source("02_filtrar.historia.R")
 source("03_crear.contexto.R")
@@ -91,7 +91,7 @@ instrucciones <- paste(
 
 # Recupera el perfil de conexión local utilizado por StoryTrack para comunicarse con la IA, ChatGptt.
 
-perfil <- storytrack_read_json(storytrack_profile_path())
+perfil <- leer.archivo.json(ruta.archivo.sesion())
 
 # Recibe un vector de preguntas y consultarle individualmente a StoryTrack.
 # Devuelve un vector con las respuestas generadas.
@@ -100,7 +100,7 @@ generar.respuestas <- function(preguntas) {
   
   map_chr(preguntas, function(pregunta) {
     
-    storytrack_chatgpt_response(
+    generar.respuesta.chatgpt(
       profile = perfil,
       instructions = instrucciones,
       input = paste0(
