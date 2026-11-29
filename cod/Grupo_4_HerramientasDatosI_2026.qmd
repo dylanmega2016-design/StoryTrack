@@ -70,7 +70,7 @@ Las series de televisión pueden contar con numerosas temporadas y episodios, lo
 
 Ante esta situación surge **StoryTrack**, un proyecto que busca desarrollar una herramienta que permita a los usuarios llevar un seguimiento de las series que ven, consultar su progreso y acceder a resúmenes de los episodios anteriores. Su finalidad es facilitar que las personas puedan retomar una serie sin necesidad de volver a ver capítulos completos para recordar los acontecimientos más relevantes. 
 
-Como caso de estudio, se utiliza la primera temporada de *The Big Bang Theory* (Lorre & Prady, 2007-2019), compuesta por 17 episodios, cuyos subtítulos en formato SRT se obtuvieron de OpenSubtitles. Estos archivos constituyen la fuente principal de información utilizada para desarrollar y evaluar el prototipo.
+Como caso de estudio, se utiliza la primera temporada de *The Big Bang Theory* (Lorre & Prady, 2007–2019), compuesta por 17 episodios, cuyos subtítulos en formato SRT se obtuvieron de OpenSubtitles. Estos archivos constituyen la fuente principal de información utilizada para desarrollar y evaluar el prototipo.
 
 # Objetivo general
 
