@@ -349,7 +349,7 @@ crear.tabla(
   )
 ```
 
-La Tabla 2 presenta los resultados obtenidos al realizar diez preguntas concretas a StoryTrack, utilizando los subtítulos de los 17 episodios de la primera temporada de *The Big Bang Theory*. Esta prueba busca evaluar la capacidad de la aplicación para recuperar información específica sobre personajes y acontecimientos de la serie. La presentación resumida facilita la lectura, la comparación y la identificación de posibles errores, mientras que las respuestas completas se conservan en la @tbl-validacion-concretas-completa del anexo. Estos resultados reflejan la utilidad de StoryTrack para resolver dudas sin necesidad de volver a visualizar episodios completos.
+La @tbl-preguntas-concretas presenta los resultados de diez preguntas orientadas a recuperar información específica de la primera temporada de *The Big Bang Theory*. Las respuestas permiten identificar personajes, acontecimientos y detalles de la historia mediante los subtítulos procesados. Además, StoryTrack distingue entre alergia e intolerancia y reconoce que los datos no permiten confirmar la fluidez de Howard en todos los idiomas mencionados. Esto evidencia su capacidad para reconocer ciertas limitaciones de la información disponible. La presentación resumida facilita la comparación de los resultados, mientras que las respuestas completas se conservan en la @tbl-validacion-concretas-completa del anexo.
 
 ## Validación de la precisión temporal
 
@@ -414,7 +414,7 @@ crear.tabla(
 )
 ```
 
-La @tbl-precision-temporal-resumida presenta los resultados obtenidos al realizar diez preguntas orientadas a la localización temporal de acontecimientos de la primera temporada de *The Big Bang Theory*. El objetivo de esta prueba es evaluar la capacidad de StoryTrack para identificar el episodio y minuto en que ocurre un acontecimiento específico. Tras verificar las respuestas con el contenido original de la serie, se determinó que StoryTrack respondió correctamente las diez preguntas, obteniendo un porcentaje de acierto del 100 % en esta prueba. La presentación resumida de las respuestas facilita la lectura y comparación de los resultados, mientras que las respuestas completas se conservan en la @tbl-validacion-temporal-completa del anexo. Esta funcionalidad es relevante porque permite al usuario localizar escenas de interés sin necesidad de revisar episodios completos. 
+La @tbl-precision-temporal-resumida presenta los resultados de diez preguntas orientadas a localizar acontecimientos de la primera temporada de *The Big Bang Theory*. Según la validación realizada por los integrantes del grupo, StoryTrack obtuvo diez respuestas consideradas correctas (100 %). No obstante, en casos como el despido de Sheldon, la referencia temporal corresponde a la mención del acontecimiento y no a su ejecución directa. Esta distinción refleja las limitaciones de utilizar subtítulos como fuente de información. Los resultados evidencian la utilidad de StoryTrack para localizar escenas y acontecimientos, mientras que la presentación resumida facilita su comparación. Las respuestas completas se conservan en la @tbl-validacion-temporal-completa del anexo.
 
 ## Selección de capítulos y temporadas en Shiny
 
@@ -443,6 +443,8 @@ Para evaluar el funcionamiento de SpoilerGuard, se realizó una misma consulta s
 Para la validación de los resultados obtenidos, se recurrió al conocimiento previo de los integrantes del grupo, quienes han visualizado la primera temporada de *The Big Bang Theory*. Esto permitió evaluar la veracidad y coherencia de las respuestas generadas por StoryTrack, considerando los personajes, acontecimientos y referencias temporales de la serie. Si bien este procedimiento permitió valorar el desempeño de la aplicación, se reconoce que constituye una validación manual basada en el conocimiento de los integrantes del grupo.
 
 ## Evidencias gráficas del funcionamiento de StoryTrack
+
+Fuente de las figuras 1 a 6: elaboración propia mediante StoryTrack.
 
 ![Selección del progreso del usuario en StoryTrack.](../res/selección.progreso.png){#fig-progreso width=65% fig-pos="H"}
 
@@ -486,7 +488,8 @@ Durante el desarrollo y la evaluación de StoryTrack se identificaron las siguie
 
 # Bibliografía
 
-Arel-Bundock, V. (2026). *tinytable: Simple and configurable tables in HTML, LaTeX, Markdown, Word, PNG, PDF, and Typst formats* (versión 0.19.0) [Paquete de R]. https://doi.org/10.32614/CRAN.package.tinytable
+Arel-Bundock, V. (2026). *tinytable: Simple and configurable tables in HTML, LaTeX, Markdown, Word, PNG, PDF, and Typst formats* (versión 0.19.0) [Paquete de R].\
+<https://doi.org/10.32614/CRAN.package.tinytable>
 
 Chang, W., Cheng, J., Allaire, J. J., Sievert, C., Schloerke, B., Aden-Buie, G., Xie, Y., Allen, J., McPherson, J., Dipert, A., & Borges, B. (2026). *shiny: Web application framework for R* (versión 1.15.0) [Paquete de R]. https://doi.org/10.32614/CRAN.package.shiny
 
@@ -501,7 +504,8 @@ Ooms, J. (2026b). *openssl: Toolkit for encryption, signatures and certificates 
 
 OpenAI. (s. f.-a). *About ChatGPT Pro tiers*. Recuperado el 28 de noviembre de 2026, de https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers
 
-OpenAI. (s. f.-b). *GPT-6.1 Terra*. Recuperado el 28 de noviembre de 2026, de https://developers.openai.com/api/docs/models/gpt-6.1-terra
+OpenAI. (s. f.-b). *GPT-6.1 Terra*. Recuperado el 28 de noviembre de 2026, de\
+<https://developers.openai.com/api/docs/models/gpt-6.1-terra>
 
 OpenAI. (s. f.-c). *What is ChatGPT Plus?* Recuperado el 28 de noviembre de 2026, de https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus
 
