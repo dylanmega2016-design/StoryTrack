@@ -39,7 +39,7 @@ II ciclo, 2026
 
 {\small
 Dylan Madrigal Jiménez \quad María José Angulo Salas\\
-Gabriel Guevara Cornejo \quad Harol Arias Sánchez
+Gabriel Guevara Cornejo \quad Harol Sánchez Arias
 }
 
 \vspace{0.15cm}
