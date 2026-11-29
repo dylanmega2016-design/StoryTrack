@@ -414,7 +414,7 @@ La @tbl-precision-temporal-resumida presenta los resultados de diez preguntas or
 
 Como se observa en la @fig-progreso, la interfaz permite registrar el progreso del usuario tanto mediante capítulos vistos completamente como mediante un punto específico dentro de un episodio. En el ejemplo mostrado, el usuario ha completado los tres primeros episodios y ha avanzado hasta el minuto 10:00 del episodio 4. Esto ocurre porque Shiny almacena el episodio seleccionado y el tiempo indicado por el usuario, información que posteriormente utiliza el sistema para establecer el límite de contenido permitido. Este resultado es relevante para el objetivo de StoryTrack, ya que permite determinar con precisión hasta qué punto de la historia puede utilizarse información sin revelar acontecimientos posteriores.
 
-## Generación del *recap* sin *spoilers* hasta el episodio 4, minuto 10
+## Generación del *recap* sin *spoilers* hasta el episodio 4, minuto 10:00
 
 En la @fig-recap-e4 se observa que StoryTrack genera un *recap* de los acontecimientos ocurridos desde el inicio de la serie hasta el minuto 10:00 del episodio 4. El resumen incluye eventos y personajes presentes dentro de ese intervalo, sin incorporar acontecimientos posteriores al punto establecido; por ejemplo, la idea de Sheldon de crear peces luminosos aparece en el minuto 09:47 del episodio, antes del límite. Esto ocurre porque, antes de enviar la información al modelo de inteligencia artificial, R filtra los subtítulos según la temporada, el episodio y el tiempo seleccionados por el usuario. Por lo tanto, el resultado indica que la aplicación puede generar recordatorios contextualizados de la historia manteniendo el límite de *spoilers* definido por el usuario.
 
