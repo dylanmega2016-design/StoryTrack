@@ -72,8 +72,6 @@ Ante esta situación surge **StoryTrack**, un proyecto que busca desarrollar una
 
 Como caso de estudio, se utiliza la primera temporada de *The Big Bang Theory* (Lorre & Prady, 2007-2019), compuesta por 17 episodios, cuyos subtítulos en formato SRT se obtuvieron de OpenSubtitles. Estos archivos constituyen la fuente principal de información utilizada para desarrollar y evaluar el prototipo.
 
-Para desarrollar el proyecto se utiliza el lenguaje de programación R junto con herramientas de inteligencia artificial. Mediante R, se extrae y organiza la información de los archivos de subtítulos en formato .srt, mientras que la inteligencia artificial se utiliza para analizar y resumir el contenido de los diálogos. Esto permite generar resúmenes organizados por episodio, que el usuario puede consultar según su avance en la serie. 
-
 # Objetivo general
 
 Desarrollar y evaluar una aplicación interactiva mediante R y Shiny que permita registrar el progreso del usuario, generar resúmenes y responder preguntas sobre la primera temporada de *The Big Bang Theory*, utilizando subtítulos procesados y un sistema de filtrado destinado a evitar *spoilers*.
@@ -94,13 +92,13 @@ Para restringir la información según el progreso del usuario, se implementó S
 
 El filtrado se realiza en dos etapas. Primero, la aplicación selecciona los subtítulos de los episodios marcados como vistos y, cuando corresponde, del episodio visto parcialmente. Luego, filtrar.historia() aplica el límite de temporada, episodio y tiempo, convirtiendo las marcas temporales a segundos para compararlas.
 
-Así, se conservan únicamente los registros permitidos por el progreso seleccionado, excluyendo los posteriores al límite establecido. Aunque este procedimiento restringe la información enviada al modelo, no garantiza por sí solo que las respuestas generadas estén libres de *spoilers*, por lo cual se generan pruebas específicas.
+Aunque este procedimiento restringe la información enviada al modelo, no garantiza por sí solo que las respuestas generadas estén libres de *spoilers*, por lo cual se generan pruebas específicas.
 
 ## Creación del contexto
 
 La función crear.contexto() transforma los registros filtrados en un texto estructurado para el modelo de inteligencia artificial. Cada registro contiene la temporada, el episodio, los tiempos de inicio y finalización, el personaje identificado, cuando está disponible, y el diálogo correspondiente.
 
-Posteriormente, los registros se unen mediante saltos de línea, conservando las referencias necesarias para ubicar cada intervención. Esta función organiza la información, pero no identifica automáticamente los acontecimientos más relevantes ni verifica la exactitud de los diálogos.
+Los registros se unen mediante saltos de línea. Esta función organiza la información, pero no identifica automáticamente los acontecimientos más relevantes ni verifica la exactitud de los diálogos.
 
 ## Desarrollo de la aplicación en Shiny 
 
@@ -116,13 +114,12 @@ La comunicación con ChatGPT (OpenAI, 2026) se implementó mediante chatgpt_loca
 
 Cuando el usuario solicita un resumen o formula una pregunta, la aplicación envía el contexto previamente filtrado junto con instrucciones mediante storytrack_chatgpt_response(). Estas indican que el modelo debe utilizar solamente los subtítulos disponibles, identificar acontecimientos relevantes y reconocer cuando la información es insuficiente.
 
-Sin embargo, las instrucciones no garantizan la ausencia de errores, información sin respaldo o *spoilers*. Por ello, la precisión y fidelidad de las respuestas deben evaluarse mediante pruebas específicas.
-
 ## Validación y presentación de resultados
 
 Para evaluar las respuestas generadas por StoryTrack, se utilizaron los paquetes *tidyverse* (Wickham et al., 2019) y *purrr* (Wickham & Henry, 2026), los cuales permitieron automatizar las consultas y organizar los resultados. Asimismo, se empleó el paquete *tinytable* (Arel-Bundock, 2026) para la construcción y presentación de las tablas. Finalmente, se utilizó Quarto (Posit Software, PBC, 2026) para integrar el código, los resultados y su interpretación en un documento reproducible.
 
 La validación se realizó con dos conjuntos de diez preguntas: preguntas concretas sobre personajes y acontecimientos, y preguntas de localización temporal (episodio y minuto). Las respuestas se generaron con la función generar.respuestas () del script validacion_storytrack.R, con acceso a los 17 episodios y una única consulta por pregunta, y se almacenaron en archivos CSV. La aplicación utiliza el modelo predeterminado disponible en la cuenta de ChatGPT, por lo que no registró la versión específica del modelo. Cada respuesta se consideró correcta si coincidía con lo ocurrido en la serie, según el conocimiento de los integranted del grupo, quienes han visto la primera temporada. Se reconoce que se trata de una validación manual. 
+
 # Resultados
 
 ## Caracterización de la base de datos
@@ -353,9 +350,7 @@ La @tbl-preguntas-concretas presenta los resultados de diez preguntas orientadas
 ## Validación de la precisión temporal
 
 ```{r}
-#| label: tbl-precision-temporal
-#| tbl-cap: "Validación de la precisión temporal de StoryTrack"
-#| tbl-pos: H0
+#| label: preguntas-temporales
 #| echo: false
 #| warning: false
 #| message: false
@@ -375,7 +370,9 @@ preguntas.temporales <- c(
 ```
 
 ```{r}
-#| label: preguntas-temporales
+#| label: tbl-precision-temporal-resumida
+#| tbl-cap: "Identificación temporal de acontecimientos mediante StoryTrack"
+#| tbl-pos: H
 #| echo: false
 #| warning: false
 #| message: false
@@ -429,7 +426,7 @@ Al marcar como vista toda la primera temporada, el *recap* de la @fig-recap-e17 
 
 La @fig-relacion-e4 muestra la respuesta obtenida al consultar por la relación entre Penny y Leonard utilizando únicamente información disponible hasta el episodio 4. La respuesta describe una relación todavía basada principalmente en amistad, atracción e incertidumbre, sin mencionar acontecimientos que ocurren posteriormente en la temporada. Esto sucede porque la consulta se responde utilizando únicamente los subtítulos que superaron el filtro correspondiente al progreso seleccionado. El resultado muestra que StoryTrack no solamente puede generar resúmenes generales, sino también responder preguntas específicas sobre personajes y relaciones respetando el punto de avance del usuario.
 
-## Respuesta sobre la relación de dos personajes hasta el episodio 17 (Toda la primera temporada)
+## Respuesta sobre la relación de dos personajes hasta el episodio 17 (toda la primera temporada)
 
 Cuando se amplía el progreso hasta el episodio 17, la respuesta de la @fig-relacion-e17 muestra una evolución en la relación entre Penny y Leonard que no aparecía en la consulta limitada al episodio 4. Esto ocurre porque el sistema dispone ahora de nuevos diálogos y acontecimientos correspondientes a los episodios posteriores, los cuales son incorporados al contexto utilizado por la inteligencia artificial. Al comparar la @fig-relacion-e4 y la @fig-relacion-e17 se observa que una misma pregunta puede producir respuestas diferentes según el progreso del usuario, lo que indica que la aplicación actualiza el contexto disponible según el límite seleccionado.
 
@@ -454,9 +451,9 @@ Sin embargo, este resultado debe interpretarse con cautela. En la validación te
 
 ::: {#fig-spoilerguard layout-ncol=1 fig-pos="H"}
 
-![Progreso hasta T1:E17.](../res/missy.E15.png){#fig-missy17 width=85%}
+![Progreso hasta T1:E17.](../res/missy.E15.png){#fig-missy17 width=70%}
 
-![Progreso hasta T1:E14.](../res/missy.sin.E15.png){#fig-missy14 width=85%}
+![Progreso hasta T1:E14.](../res/missy.sin.E15.png){#fig-missy14 width=70%}
 
 Comparación de respuestas según el progreso del usuario. Fuente: elaboración propia mediante StoryTrack.
 
@@ -464,19 +461,17 @@ Comparación de respuestas según el progreso del usuario. Fuente: elaboración 
 
 ## Limitaciones {#sec-limitaciones}
 
-Durante el desarrollo y la evaluación de StoryTrack se identificaron las siguientes limitaciones:
+- **Dependencia de servicios externos:** StoryTrack requiere una cuenta de ChatGPT autorizada y sujeta a límites de uso; el plan Plus cuesta US$20 mensuales y el Pro, desde US$100 (OpenAI, s. f.-a, s. f.-c).
 
-- **Dependencia de servicios externos:** StoryTrack requiere los servicios de OpenAI y una cuenta de ChatGPT con acceso autorizado, sujeta a límites de uso. Como referencia, el plan Plus cuesta US$20 mensuales y las suscripciones Pro comienzan en US$100 mensuales (OpenAI, s. f.-a, s. f.-c).
+- **Consumo de *tokens* y costos:** cada consulta reenvía todos los subtítulos permitidos. Cada episodio añade entre 8.100 y 10.800 *tokens* de entrada, por lo que el contexto pasa de 33.000–44.000 *tokens* hasta el episodio 4 a 137.000–183.000 con los 17 episodios. Con la tarifa de la API de GPT-6.1 Terra, de US$1 por millón de *tokens* de entrada y US$5 por millón de salida (OpenAI, s. f.-b), una consulta con 1.000 *tokens* de respuesta costaría US$0,04–0,05 hasta el episodio 4 y US$0,14–0,19 hasta el 17; son estimaciones hipotéticas, no cobros del plan de ChatGPT.
 
-- **Consumo de *tokens* y costos:** cada consulta envía nuevamente todos los subtítulos permitidos por el progreso del usuario. Se estima que cada episodio añade entre 8.100 y 10.800 *tokens* de entrada, por lo que el contexto pasa de 33.000–44.000 *tokens* hasta el episodio 4 a 137.000–183.000 al completar los 17 episodios. Con la tarifa estándar de la API de GPT-6.1 Terra, de US$1 por millón de *tokens* de entrada y US$5 por millón de salida (OpenAI, s. f.-b), una consulta con 1.000 *tokens* de respuesta costaría aproximadamente US$0,04–0,05 hasta el episodio 4 y US$0,14–0,19 hasta el episodio 17. Son estimaciones hipotéticas de facturación por API, no cobros adicionales del plan de ChatGPT.
-
-- **Dependencia de los subtítulos:** la aplicación procesa únicamente información textual, por lo que no reconoce directamente vestimenta, gestos, expresiones faciales ni otros elementos visuales que no estén descritos en los subtítulos.
+- **Dependencia de los subtítulos:** la aplicación solo procesa texto, por lo que no reconoce elementos visuales como gestos o vestimenta.
 
 - **Calidad de los datos:** algunas etiquetas de personajes son inconsistentes o incorrectas; por ejemplo, el mismo personaje aparece como «Dr. Gablehouser» y «Gablehouser», y una frase de Raj está atribuida a Howard.
 
 - **Variabilidad del modelo:** se utilizó el modelo predeterminado de la cuenta y cada pregunta se consultó una sola vez, por lo que las respuestas podrían variar.
 
-- **Alcance de la validación:** las pruebas se limitaron a los 17 episodios de la primera temporada de *The Big Bang Theory* y se evaluaron manualmente mediante el conocimiento de los integrantes del grupo. Por tanto, los resultados obtenidos no pueden generalizarse a otras series o temporadas sin realizar pruebas adicionales.
+- **Alcance de la validación:** las pruebas se limitaron a la primera temporada y a una verificación manual, por lo que los resultados no pueden generalizarse a otras series o temporadas.
 
 \newpage
 
