@@ -1,41 +1,95 @@
 # StoryTrack
-# Proyecto grupal - Herramientas de Ciencia de Datos I
-# Explicacion General
 
-## Objetivo
+Proyecto grupal — Herramientas de Ciencia de Datos I
 
+Universidad de Costa Rica — Escuela de Matemática
 
+## Descripción general
+
+StoryTrack es una aplicación interactiva desarrollada en R y Shiny que permite registrar el progreso de los usuarios en series de televisión, generar resúmenes y responder preguntas sobre personajes y acontecimientos mediante inteligencia artificial.
+
+El proyecto utiliza como caso de estudio los subtítulos de los 17 episodios de la primera temporada de The Big Bang Theory.
+
+## Objetivo general
+
+Desarrollar y evaluar una aplicación interactiva mediante R y Shiny que permita registrar el progreso del usuario, generar resúmenes y responder preguntas sobre la primera temporada de The Big Bang Theory, utilizando subtítulos procesados y un sistema de filtrado destinado a evitar spoilers.
+
+## Funcionalidades
+
+- Registro del progreso por temporada, episodio y minuto.
+- Generación de resúmenes personalizados.
+- Consultas sobre personajes, relaciones y acontecimientos.
+- Localización temporal de escenas.
+- Filtrado de información mediante SpoilerGuard.
 
 ## Estructura del proyecto
 
-- cod/: scripts de R e informe Quarto.
-- data/: bases de datos utilizadas.
-- info/: documentación y referencias.
-- config/: parámetros y paquetes a utilizar.
-- res/: gráficos, tablas e informe final.
+- `cod/`: scripts de R, aplicación Shiny e informes.
+- `data/`: subtítulos originales, procesados y resultados de validación.
+- `info/`: documentación del proyecto.
+- `config/`: archivos de configuración.
+- `res/`: capturas de la aplicación e informe final en PDF.
 
-## Cómo ejecutar el proyecto
+## Requisitos
 
-1. Abrir el proyecto en RStudio.
-2. Ejecutar los scripts en el orden indicado.
-3. Generar el documento informe_final.qmd.
+- R.
+- RStudio.
+- Quarto.
+- Una distribución de LaTeX para generar el informe PDF.
+- Conexión a Internet.
+- Una cuenta de ChatGPT con acceso autorizado compatible con la aplicación.
 
-## Conectar ChatGPT en StoryTrack (uso local)
+## Instalación de paquetes
 
-StoryTrack puede solicitar autorización para usar el plan de ChatGPT en esta
-instalación local. No hace falta crear una clave de API. La persona que use la
-app debe iniciar sesión y conceder el permiso desde el navegador.
+Ejecutar en la consola de RStudio:
 
-1. En la consola de RStudio, instalar las dependencias una vez:
+```r
+install.packages(c(
+  "shiny",
+  "tidyverse",
+  "purrr",
+  "tinytable",
+  "httr2",
+  "openssl",
+  "curl",
+  "jsonlite",
+  "httpuv",
+  "knitr",
+  "rmarkdown"
+))
+```
 
-   ```r
-   install.packages(c("httr2", "openssl", "curl"))
-   ```
+## Ejecución de la aplicación
 
-2. Reiniciar RStudio, abrir `StoryTrack.Rproj` y ejecutar `cod/app.R`.
-3. Pulsar **Conectar con ChatGPT** en la app.
-4. En el navegador, iniciar sesión y autorizar el uso del plan para StoryTrack.
-5. Volver a Shiny y generar el recap o hacer una pregunta.
+1. Abrir el archivo `StoryTrack.Rproj` en RStudio.
+2. Instalar los paquetes necesarios.
+3. Abrir el archivo `cod/app.R`.
+4. Presionar Run App.
 
-La autorización y los tokens se guardan en la carpeta local de datos de la
-cuenta de Windows, fuera de este repositorio.
+También se puede ejecutar desde la consola de R, ubicada en la raíz del proyecto:
+
+```r
+shiny::runApp("cod")
+```
+
+## Conexión con ChatGPT
+
+1. Presionar Conectar con ChatGPT dentro de la aplicación.
+2. Iniciar sesión y conceder la autorización desde el navegador.
+3. Regresar a StoryTrack.
+4. Seleccionar el progreso alcanzado en la serie.
+5. Generar un recap o realizar una pregunta.
+
+Las credenciales de autorización se almacenan localmente y no deben incorporarse al repositorio.
+
+## Generación del informe
+
+Abrir el archivo `cod/Grupo_4_HerramientasDatosI_2026.qmd` y presionar Render en RStudio. Quarto genera el PDF en `cod/`; la versión final del informe se guarda en `res/`.
+
+El informe utiliza los resultados de validación previamente almacenados en los archivos CSV de la carpeta `data/`, por lo que no es necesario generar nuevamente las consultas.
+
+## Limitaciones
+
+El prototipo funcional se limita a la primera temporada de The Big Bang Theory. Las respuestas dependen de la calidad de los subtítulos y del servicio de inteligencia artificial utilizado.
+
+SpoilerGuard restringe la información disponible según el progreso del usuario, pero no garantiza completamente la ausencia de errores o spoilers.

@@ -1,0 +1,549 @@
+---
+lang: es
+format:
+  pdf:
+    pdf-engine: xelatex
+    documentclass: article
+    papersize: letter
+    fontsize: 12pt
+    geometry:
+      - top=2cm
+      - bottom=2cm
+      - left=2cm
+      - right=2cm
+    number-sections: true
+    toc: false
+    colorlinks: true
+    include-in-header:
+      - text: |
+          \usepackage{titlesec}
+          \usepackage{xurl}
+          \raggedbottom
+          \setlength{\parskip}{3pt}
+          \setlength{\textfloatsep}{5pt}
+          \setlength{\floatsep}{5pt}
+          \setlength{\intextsep}{5pt}
+          \setlength{\abovecaptionskip}{4pt}
+          \setlength{\belowcaptionskip}{4pt}
+          \titlespacing*{\section}{0pt}{10pt}{5pt}
+          \titlespacing*{\subsection}{0pt}{8pt}{4pt}
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+\begin{flushleft}
+
+{\small
+\textbf{Universidad de Costa Rica}\\
+Escuela de Matemática\\
+CA-0204 — Herramientas de Ciencia de Datos I\\
+II ciclo, 2026
+}
+
+\vspace{0.3cm}
+
+{\Large\textbf{StoryTrack}}\\
+\textbf{Avance 3 — Informe de resultados}
+
+\vspace{0.25cm}
+
+{\small
+Dylan Madrigal Jiménez \quad María José Angulo Salas\\
+Gabriel Guevara Cornejo \quad Harol Sánchez Arias
+}
+
+\vspace{0.15cm}
+
+{\small 29 de noviembre de 2026}
+
+\end{flushleft}
+
+\noindent\rule{\linewidth}{0.4pt}
+
+
+
+# Introducción
+
+Las series de televisión pueden contar con numerosas temporadas y episodios, lo que dificulta recordar todos los acontecimientos importantes de la historia. Esto ocurre especialmente cuando una persona deja de ver una serie durante un tiempo y, al retomarla, no recuerda con claridad lo sucedido en episodios anteriores. 
+
+Ante esta situación surge **StoryTrack**, un proyecto que busca desarrollar una herramienta que permita a los usuarios llevar un seguimiento de las series que ven, consultar su progreso y acceder a resúmenes de los episodios anteriores. Su finalidad es facilitar que las personas puedan retomar una serie sin necesidad de volver a ver capítulos completos para recordar los acontecimientos más relevantes. 
+
+Como caso de estudio, se utiliza la primera temporada de *The Big Bang Theory* (Lorre & Prady, 2007-2019), compuesta por 17 episodios, cuyos subtítulos en formato SRT se obtuvieron de OpenSubtitles. Estos archivos constituyen la fuente principal de información utilizada para desarrollar y evaluar el prototipo.
+
+# Objetivo general
+
+Desarrollar y evaluar una aplicación interactiva mediante R y Shiny que permita registrar el progreso del usuario, generar resúmenes y responder preguntas sobre la primera temporada de *The Big Bang Theory*, utilizando subtítulos procesados y un sistema de filtrado destinado a evitar *spoilers*.
+
+# Metodología
+
+## Obtención y procesamiento de los subtítulos
+
+Para desarrollar StoryTrack se utilizaron los subtítulos de los 17 episodios de la primera temporada de *The Big Bang Theory*, obtenidos de OpenSubtitles (OpenSubtitles, s. f.). Los archivos se encuentran en formato SRT y contienen diálogos con sus respectivas marcas temporales. Se conservaron los archivos originales y sus versiones procesadas en carpetas separadas. Como los subtítulos originales casi nunca indican qué personaje habla, se elaboró una versión procesada: se tomaron las transcripciones en inglés de Big Bang Theory Transcripts (s. f.), que identifican al personaje de cada intervención pero no incluyen marcas temporales, y se solicitó a ChatGPT incorporar esos nombres a los subtítulos en español, conservando sus tiempos. Los registros que permanecen sin personaje corresponden a textos que no son diálogos, como la canción de entrada y los títulos de los episodios. Sin embargo, al depender de esta combinación automática entre dos idiomas, algunos nombres pueden presentar inconsistencias (@sec-limitaciones).
+
+El procesamiento se realizó en R (R Core Team, 2026) mediante la función leer.subtitulos(), que identifica los bloques, extrae los diálogos y sus tiempos, y determina la temporada y el episodio a partir del nombre del archivo. Además, cuando existen etiquetas que identifican a los interlocutores, intenta reconocer al personaje correspondiente.
+
+Los registros se consolidaron en una base de datos con nueve variables: serie, temporada, episodio, bloque, inicio, fin, personaje, texto y archivo. La identificación de personajes depende de la información disponible en los subtítulos, por lo que algunas atribuciones pueden requerir verificación.
+
+## Filtrado de la historia 
+
+Para restringir la información según el progreso del usuario, se implementó SpoilerGuard mediante la función filtrar.historia() y los controles de Shiny.
+
+El filtrado se realiza en dos etapas. Primero, la aplicación selecciona los subtítulos de los episodios marcados como vistos y, cuando corresponde, del episodio visto parcialmente. Luego, filtrar.historia() aplica el límite de temporada, episodio y tiempo, convirtiendo las marcas temporales a segundos para compararlas.
+
+Aunque este procedimiento restringe la información enviada al modelo, no garantiza por sí solo que las respuestas generadas estén libres de *spoilers*, por lo cual se generan pruebas específicas.
+
+## Creación del contexto
+
+La función crear.contexto() transforma los registros filtrados en un texto estructurado para el modelo de inteligencia artificial. Cada registro contiene la temporada, el episodio, los tiempos de inicio y finalización, el personaje identificado, cuando está disponible, y el diálogo correspondiente.
+
+Los registros se unen mediante saltos de línea. Esta función organiza la información, pero no identifica automáticamente los acontecimientos más relevantes ni verifica la exactitud de los diálogos.
+
+## Desarrollo de la aplicación en Shiny 
+
+Se desarrolló una aplicación interactiva mediante el paquete shiny (Chang et al., 2026) de R, cuya estructura principal se encuentra en el archivo app.R. Incluye un catálogo de series, selección de temporadas y episodios y seguimiento del progreso del usuario. Aunque aparecen otras series como ejemplos, el procesamiento funcional se limita a la primera temporada de *The Big Bang Theory*.
+
+La interfaz permite marcar episodios como vistos completamente, parcialmente o no vistos, indicar el minuto alcanzado y visualizar barras de progreso. Esta información se administra mediante estructuras reactivas de Shiny.
+
+La función preparar_contexto(), definida en app.R, coordina la selección de episodios, ejecuta filtrar.historia() y utiliza crear.contexto() para generar el texto permitido. También devuelve la cantidad de registros y caracteres del contexto, que se utiliza para solicitar resúmenes o responder preguntas.
+
+## Integración con ChatGPT
+
+La comunicación con ChatGPT (OpenAI, 2026) se implementó mediante chatgpt_local.R, que gestiona la autenticación y las solicitudes al servicio. La conexión se inicia mediante una autorización en el navegador, con credenciales almacenadas localmente. Para este proceso se utilizan los paquetes *httr2* (Wickham, 2026), *openssl* (Ooms, 2026b) y *curl* (Ooms, 2026a). Asimismo, se emplean los paquetes *jsonlite* (Ooms, 2014) para el procesamiento de datos en formato JSON y *httpuv* (Cheng et al., 2026) para gestionar el servidor local durante el proceso de autenticación.
+
+Cuando el usuario solicita un resumen o formula una pregunta, la aplicación envía el contexto previamente filtrado junto con instrucciones mediante storytrack_chatgpt_response(). Estas indican que el modelo debe utilizar solamente los subtítulos disponibles, identificar acontecimientos relevantes y reconocer cuando la información es insuficiente.
+
+## Validación y presentación de resultados
+
+Para evaluar las respuestas generadas por StoryTrack, se utilizaron los paquetes *tidyverse* (Wickham et al., 2019) y *purrr* (Wickham & Henry, 2026), los cuales permitieron automatizar las consultas y organizar los resultados. Asimismo, se empleó el paquete *tinytable* (Arel-Bundock, 2026) para la construcción y presentación de las tablas. Finalmente, se utilizó Quarto (Posit Software, PBC, 2026) para integrar el código, los resultados y su interpretación en un documento reproducible.
+
+La validación se realizó con dos conjuntos de diez preguntas: preguntas concretas sobre personajes y acontecimientos, y preguntas de localización temporal (episodio y minuto). Las respuestas se generaron con la función generar.respuestas () del script validacion_storytrack.R, con acceso a los 17 episodios y una única consulta por pregunta, y se almacenaron en archivos CSV. La aplicación utiliza el modelo predeterminado disponible en la cuenta de ChatGPT, por lo que no registró la versión específica del modelo. Cada respuesta se consideró correcta si coincidía con lo ocurrido en la serie, según el conocimiento de los integranted del grupo, quienes han visto la primera temporada. Se reconoce que se trata de una validación manual. 
+
+# Resultados
+
+## Caracterización de la base de datos
+
+```{r}
+#| label: tbl-caracterizacion
+#| tbl-cap: "Caracterización de los subtítulos originales y procesados"
+#| tbl-pos: H
+#| echo: false
+#| warning: false
+#| message: false
+#| cache: false
+
+library(tinytable)
+
+source("01_leer.subtitulos.R")
+
+cargar.subtitulos <- function(carpeta) {
+
+  archivos <- list.files(
+    path = file.path("..", "data", carpeta),
+    pattern = "\\.srt$",
+    full.names = TRUE
+  )
+
+  if (length(archivos) == 0) {
+    stop(paste("No se encontraron archivos SRT en:", carpeta))
+  }
+
+  datos <- lapply(archivos, leer.subtitulos)
+
+  do.call(rbind, datos)
+}
+
+datos.originales <- cargar.subtitulos("SubtitulosOriginales")
+datos.procesados <- cargar.subtitulos("SubtitulosProcesados")
+
+# Eliminar registros artificiales sin número de bloque
+
+datos.originales <- datos.originales[
+  !is.na(datos.originales$bloque),
+  ,
+  drop = FALSE
+]
+
+datos.procesados <- datos.procesados[
+  !is.na(datos.procesados$bloque),
+  ,
+  drop = FALSE
+]
+
+# Calcular los indicadores de cada base
+
+resumir.datos <- function(datos) {
+
+  sin.personaje <- sum(
+    is.na(datos$personaje) |
+      trimws(datos$personaje) == ""
+  )
+
+  bloques.unicos <- unique(
+    datos[, c("temporada", "episodio", "bloque")]
+  )
+
+  episodios.unicos <- unique(
+    datos[, c("temporada", "episodio")]
+  )
+
+  c(
+    episodios = nrow(episodios.unicos),
+    bloques = nrow(bloques.unicos),
+    registros = nrow(datos),
+    sin.personaje = sin.personaje,
+    porcentaje = 100 * sin.personaje / nrow(datos)
+  )
+}
+
+originales <- resumir.datos(datos.originales)
+procesados <- resumir.datos(datos.procesados)
+
+# Formato numérico para el informe
+
+formatear.valores <- function(x) {
+
+  c(
+    formatC(
+      x[1:4],
+      format = "f",
+      digits = 0,
+      big.mark = "."
+    ),
+    paste0(
+      formatC(
+        x[5],
+        format = "f",
+        digits = 2,
+        decimal.mark = ","
+      ),
+      " %"
+    )
+  )
+}
+
+# Construir la tabla
+
+tabla.caracterizacion <- data.frame(
+  Indicador = c(
+    "Episodios",
+    "Bloques con registros recuperados",
+    "Registros de diálogo",
+    "Registros sin etiqueta detectada",
+    "Porcentaje sin etiqueta"
+  ),
+  Originales = formatear.valores(originales),
+  Procesados = formatear.valores(procesados),
+  row.names = NULL
+)
+
+# Estilo de la tabla
+
+AZUL <- "#1F4E79"
+CLARO <- "#EAF1F8"
+
+tabla.caracterizacion |>
+  tt(
+    notes = paste(
+      "Fuente: elaboración propia a partir de",
+      "OpenSubtitles y los subtítulos procesados de StoryTrack."
+    ),
+    escape = TRUE,
+    theme = "striped"
+  ) |>
+  style_tt(
+    i = 0,
+    bold = TRUE,
+    color = "white",
+    background = AZUL
+  ) |>
+  style_tt(
+    j = 1,
+    bold = TRUE
+  ) |>
+  style_tt(
+    j = 2:3,
+    align = "r"
+  ) |>
+  style_tt(
+    i = 1,
+    background = CLARO
+  )
+```
+
+La @tbl-caracterizacion presenta las principales características de los subtítulos originales y procesados de la primera temporada de *The Big Bang Theory*. Ambas versiones contienen 17 episodios y 6.284 bloques en los archivos SRT. Sin embargo, la función de lectura recuperó registros de 6.274 bloques originales y 6.283 procesados. Esta diferencia se relaciona con expresiones terminadas en dos puntos que pueden ser interpretadas incorrectamente como etiquetas de personajes, ocasionando la omisión de algunos diálogos.
+
+Asimismo, la cantidad de registros aumenta de 6.285 a 6.715 después del procesamiento, mientras que el porcentaje sin etiqueta detectada disminuye del 99,14 % al 0,49 %. Estos resultados reflejan una mayor disponibilidad de información sobre los interlocutores, aunque no garantizan que todas las atribuciones sean correctas. Los registros que permanecen sin etiqueta corresponden a canción de entrada, títulos de episodios y letreros, por lo que no representan diálogos sin identificar. Por tanto, el procesamiento facilita las consultas sobre personajes, pero presenta limitaciones que deben considerarse al evaluar la calidad de los datos.
+
+## Validación de las respuestas de StoryTrack
+
+```{r}
+#| label: preparar-validacion
+#| echo: false
+#| warning: false
+#| message: false
+
+source("validacion_storytrack.R")
+```
+
+```{r}
+#| label: tbl-preguntas-concretas
+#| tbl-cap: "Validación de respuestas a preguntas concretas"
+#| tbl-pos: H
+#| echo: false
+#| warning: false
+#| message: false
+
+preguntas.concretas <- c(
+  "¿A qué son alérgicos Howard y Leonard?",
+  "¿Por qué despidieron a Sheldon de su trabajo?",
+  "¿Dónde trabaja Penny?",
+  "¿De qué se disfrazan Sheldon, Leonard, Raj, Howard y Penny en Halloween?",
+  "¿Qué dificultad tiene Raj para comunicarse con las mujeres?",
+  "¿Cómo se llama la amiga de Penny que viene de Omaha, Nebraska?",
+  "¿Cómo se llama la mujer con la que los padres de Raj intentan arreglarle un matrimonio?",
+  "¿Quién es Leopold para Sheldon?",
+  "¿Cómo se llama el joven prodigio del que Sheldon siente celos?",
+  "¿Cuántos idiomas sabe hablar Howard y cuáles son?"
+)
+
+# Se generaron las respuestas con el programa y se guardaron en un csv, por medio de la consola.
+# Esto usando la función en el script validacion_storytrack.R
+
+# Lectura de las respuestas originales
+
+resultados.concretos <- read.csv(
+  "../data/validacion_concretas.csv",
+  fileEncoding = "UTF-8"
+)
+
+# Respuestas resumidas
+
+respuestas.concretas.resumidas <- c(
+  "Howard: maní. Leonard: intolerancia a la lactosa.",
+  "Por insultar al Dr. Eric Gablehauser.",
+  "Mesera en The Cheesecake Factory (en los subtítulos,  «Fábrica de Pasteles de Queso»).",
+  "Efecto Doppler, Frodo, Thor, Robin Hood (dice ser Peter Pan) y gata, respectivamente.",
+  "Se queda mudo; normalmente logra hablarles tras beber alcohol.",
+  "Christy Vanderbelt.",
+  "Lalita Gupta.",
+  "Primo ficticio interpretado por Toby Loobenfeld.",
+  "Dennis Kim.",
+  "Seis identificados: inglés, francés, ruso, árabe, farsi y mandarín. Fluidez no confirmada."
+)
+
+# Construcción de la tabla resumida
+
+crear.tabla(
+  resultados.concretos$Pregunta,
+  respuestas.concretas.resumidas,
+  ancho = c(0.55, 0.45)
+) |>
+  tinytable::theme_latex(
+    inner = "rowsep = 0.5pt, colsep = 3pt"
+  )
+```
+
+La @tbl-preguntas-concretas presenta los resultados de diez preguntas orientadas a recuperar información específica de la primera temporada de *The Big Bang Theory*. Según la verificación de los integrantes del grupo, las diez respuestas fueron correctas (100%). Además, StoryTrack corrigió una premisa errónea, al distinguir que Leonard es intolerante a la lactosa y no alérgico, y reconoció que los datos no permiten confirmar la fluidez de Howard en todos los idiomas mencionados. Esto indica que la aplicación puede señalar los límites de la información disponible en lugar de completar los vacíos. Sin embargo, al tratarse de solo diez preguntas, este porcentaje no representa la precisión general de la aplicación. Las respuestas completas se conservan en la @tbl-validacion-concretas-completa del anexo.
+
+## Validación de la precisión temporal
+
+```{r}
+#| label: preguntas-temporales
+#| echo: false
+#| warning: false
+#| message: false
+
+preguntas.temporales <- c(
+  "¿En qué episodio y minuto Leonard y Sheldon se encuentran con Kurt, el exnovio de Penny?",
+  "¿En qué episodio y minuto Leonard y Leslie Winkle se besan por primera vez?",
+  "¿En qué episodio y minuto Leonard y Penny se besan por primera vez?",
+  "¿Cómo se llama la madre de Sheldon y en qué episodio y minuto aparece por primera vez?",
+  "¿Cómo se llama la hermana de Sheldon y en qué episodio y minuto aparece por primera vez?",
+  "¿En qué episodio y minuto Raj le habla directamente a Penny por primera vez?",
+  "¿En qué episodio y minuto comienza la competencia de física entre los dos equipos?",
+  "¿En qué episodio y minuto despiden a Sheldon de su trabajo?",
+  "¿En qué episodio y minuto Sheldon conoce al joven prodigio del que siente celos?",
+  "¿En qué episodio y minuto Sheldon presenta a Leopold como su primo?"
+)
+```
+
+```{r}
+#| label: tbl-precision-temporal-resumida
+#| tbl-cap: "Identificación temporal de acontecimientos mediante StoryTrack"
+#| tbl-pos: H
+#| echo: false
+#| warning: false
+#| message: false
+
+# Cargar los resultados originales
+
+resultados.temporales <- read.csv(
+  "../data/validacion_temporales.csv",
+  fileEncoding = "UTF-8"
+)
+
+# Sintetizar las respuestas obtenidas
+
+respuestas.resumidas <- c(
+  "E01 - 18:56 (intercomunicador: 17:40)",
+  "E03 - 07:00",
+  "E06 - 18:02 a 18:16",
+  "Mary Cooper, E04 - 10:35",
+  "Missy, E15 - 00:39 (primer diálogo: 01:03)",
+  "E08 - 09:17",
+  "E13 - 16:09",
+  "E04 - 02:36 (se menciona; la escena no se muestra)",
+  "Dennis Kim, E12 - 00:57",
+  "E10 - 16:55"
+)
+
+# Presentar la tabla resumida
+
+crear.tabla(
+  resultados.temporales$Pregunta,
+  respuestas.resumidas,
+  ancho = c(0.70, 0.30)
+)
+```
+
+La @tbl-precision-temporal-resumida presenta los resultados de diez preguntas orientadas a localizar acontecimientos de la primera temporada de *The Big Bang Theory*. Según la verificación de los integrantes del grupo, StoryTrack obtuvo diez respuestas correctas (100 %). En el caso del despido de Sheldon, la serie no muestra la escena; StoryTrack indicó el momento en que se menciona (02:36) y aclaró que el despido no aparece directamente, lo que muestra que distingue entre acontecimientos mostrados y acontecimientos solo mencionados. Además, los minutos reportados provienen de las marcas temporales de los mismos subtítulos, por lo que esta prueba confirma que el modelo localiza la información dentro del contexto, pero no valida de forma independiente la sincronización con el video. Las respuestas completas se conservan en la @tbl-validacion-temporal-completa del anexo.
+
+## Selección de capítulos y temporadas en Shiny
+
+Como se observa en la @fig-progreso, la interfaz permite registrar el progreso del usuario tanto mediante capítulos vistos completamente como mediante un punto específico dentro de un episodio. En el ejemplo mostrado, el usuario ha completado los tres primeros episodios y ha avanzado hasta el minuto 10:00 del episodio 4. Esto ocurre porque Shiny almacena el episodio seleccionado y el tiempo indicado por el usuario, información que posteriormente utiliza el sistema para establecer el límite de contenido permitido. Este resultado es relevante para el objetivo de StoryTrack, ya que permite determinar con precisión hasta qué punto de la historia puede utilizarse información sin revelar acontecimientos posteriores.
+
+## Generación del *recap* sin *spoilers* hasta el episodio 4, minuto 10
+
+En la @fig-recap-e4 se observa que StoryTrack genera un *recap* de los acontecimientos ocurridos desde el inicio de la serie hasta el minuto 10:00 del episodio 4. El resumen incluye eventos y personajes presentes dentro de ese intervalo, sin incorporar acontecimientos posteriores al punto establecido; por ejemplo, la idea de Sheldon de crear peces luminosos aparece en el minuto 09:47 del episodio, antes del límite. Esto ocurre porque, antes de enviar la información al modelo de inteligencia artificial, R filtra los subtítulos según la temporada, episodio y tiempo seleccionados por el usuario. Por lo tanto, el resultado indica que la aplicación puede generar recordatorios contextualizados de la historia manteniendo el límite de *spoilers* definido por el usuario.
+
+## Generación del *recap* sin *spoilers* hasta el episodio 17 (toda la primera temporada)
+
+Al marcar como vista toda la primera temporada, el *recap* de la @fig-recap-e17 incorpora una cantidad considerablemente mayor de acontecimientos, personajes y cambios en las relaciones entre ellos. A diferencia del resumen generado hasta el episodio 4, este resultado incluye información proveniente de los episodios posteriores porque el filtro permite utilizar todos los subtítulos comprendidos hasta el episodio 17. La comparación entre ambos resultados muestra que el *recap* se adapta al progreso registrado por el usuario, lo cual permite que StoryTrack produzca resúmenes acordes con diferentes niveles de avance en una misma serie.
+
+## Respuesta sobre la relación de dos personajes hasta el episodio 4
+
+La @fig-relacion-e4 muestra la respuesta obtenida al consultar por la relación entre Penny y Leonard utilizando únicamente información disponible hasta el episodio 4. La respuesta describe una relación todavía basada principalmente en amistad, atracción e incertidumbre, sin mencionar acontecimientos que ocurren posteriormente en la temporada. Esto sucede porque la consulta se responde utilizando únicamente los subtítulos que superaron el filtro correspondiente al progreso seleccionado. El resultado muestra que StoryTrack no solamente puede generar resúmenes generales, sino también responder preguntas específicas sobre personajes y relaciones respetando el punto de avance del usuario.
+
+## Respuesta sobre la relación de dos personajes hasta el episodio 17 (toda la primera temporada)
+
+Cuando se amplía el progreso hasta el episodio 17, la respuesta de la @fig-relacion-e17 muestra una evolución en la relación entre Penny y Leonard que no aparecía en la consulta limitada al episodio 4. Esto ocurre porque el sistema dispone ahora de nuevos diálogos y acontecimientos correspondientes a los episodios posteriores, los cuales son incorporados al contexto utilizado por la inteligencia artificial. Al comparar la @fig-relacion-e4 y la @fig-relacion-e17 se observa que una misma pregunta puede producir respuestas diferentes según el progreso del usuario, lo que indica que la aplicación actualiza el contexto disponible según el límite seleccionado.
+
+## Validación del sistema SpoilerGuard
+
+Para evaluar el funcionamiento de SpoilerGuard, se realizó una misma consulta sobre la aparición de Missy Cooper considerando dos niveles de avance. Como se observa en la @fig-spoilerguard, al habilitar toda la primera temporada, StoryTrack identificó correctamente el episodio 15, mientras que, al limitar el progreso hasta el episodio 14, indicó que la información disponible era insuficiente. La comparación de ambos resultados evidencia que, en esta prueba, la aplicación ajusta sus respuestas al progreso del usuario y evita revelar acontecimientos posteriores al límite establecido.
+
+Sin embargo, este resultado debe interpretarse con cautela. En la validación temporal, el subtítulo atribuye a Howard la frase «¿Dónde ha ido mi vida, Penny?», que en la serie dice Raj, según verificaron los integrantes del grupo; aun así, StoryTrack la atribuyó correctamente a Raj (@tbl-validacion-temporal-completa). Esto sugiere que el modelo podría usar conocimiento previo sobre la serie además de los subtítulos filtrados, por lo que el filtrado reduce el riesgo de *spoilers*, pero no lo elimina. Además, esta prueba se realizó con una sola pregunta, por lo que no puede generalizarse.
+
+## Evidencias gráficas del funcionamiento de StoryTrack
+
+![Selección del progreso del usuario en StoryTrack. Fuente: elaboración propia mediante StoryTrack.](../res/seleccion.progreso.png){#fig-progreso width=50% fig-pos="H"}
+
+![*Recap* generado por StoryTrack hasta T1:E4, minuto 10:00. Fuente: elaboración propia mediante StoryTrack.](../res/recap.E4.png){#fig-recap-e4 width=48% fig-pos="H"}
+
+![*Recap* generado por StoryTrack hasta T1:E17. Fuente: elaboración propia mediante StoryTrack.](../res/recap.E17.png){#fig-recap-e17 width=42% fig-pos="H"}
+
+![Pregunta sobre relación entre personajes hasta T1:E4. Fuente: elaboración propia mediante StoryTrack.](../res/relacion.penny.leonard.E4.png){#fig-relacion-e4 width=48% fig-pos="H"}
+
+![Pregunta sobre relación entre personajes hasta T1:E17. Fuente: elaboración propia mediante StoryTrack.](../res/relacion.penny.leonard.E17.png){#fig-relacion-e17 width=48% fig-pos="H"}
+
+
+::: {#fig-spoilerguard layout-ncol=1 fig-pos="H"}
+
+![Progreso hasta T1:E17.](../res/missy.E15.png){#fig-missy17 width=70%}
+
+![Progreso hasta T1:E14.](../res/missy.sin.E15.png){#fig-missy14 width=70%}
+
+Comparación de respuestas según el progreso del usuario. Fuente: elaboración propia mediante StoryTrack.
+
+:::
+
+## Limitaciones {#sec-limitaciones}
+
+- **Dependencia de servicios externos:** StoryTrack requiere una cuenta de ChatGPT autorizada y sujeta a límites de uso; el plan Plus cuesta US$20 mensuales y el Pro, desde US$100 (OpenAI, s. f.-a, s. f.-c).
+
+- **Consumo de *tokens* y costos:** cada consulta reenvía todos los subtítulos permitidos. Cada episodio añade entre 8.100 y 10.800 *tokens* de entrada, por lo que el contexto pasa de 33.000–44.000 *tokens* hasta el episodio 4 a 137.000–183.000 con los 17 episodios. Con la tarifa de la API de GPT-6.1 Terra, de US$1 por millón de *tokens* de entrada y US$5 por millón de salida (OpenAI, s. f.-b), una consulta con 1.000 *tokens* de respuesta costaría US$0,04–0,05 hasta el episodio 4 y US$0,14–0,19 hasta el 17; son estimaciones hipotéticas, no cobros del plan de ChatGPT.
+
+- **Dependencia de los subtítulos:** la aplicación solo procesa texto, por lo que no reconoce elementos visuales como gestos o vestimenta.
+
+- **Calidad de los datos:** algunas etiquetas de personajes son inconsistentes o incorrectas; por ejemplo, el mismo personaje aparece como «Dr. Gablehouser» y «Gablehouser», y una frase de Raj está atribuida a Howard.
+
+- **Variabilidad del modelo:** se utilizó el modelo predeterminado de la cuenta y cada pregunta se consultó una sola vez, por lo que las respuestas podrían variar.
+
+- **Alcance de la validación:** las pruebas se limitaron a la primera temporada y a una verificación manual, por lo que los resultados no pueden generalizarse a otras series o temporadas.
+
+\newpage
+
+# Bibliografía
+
+Arel-Bundock, V. (2026). *tinytable: Simple and configurable tables in HTML, LaTeX, Markdown, Word, PNG, PDF, and Typst formats* (versión 0.19.0) [Paquete de R]. <https://doi.org/10.32614/CRAN.package.tinytable>
+
+Big Bang Theory Transcripts. (s. f.). *Big Bang Theory transcripts: All the episodes, right here*. Recuperado el 29 de noviembre de 2026, de <https://bigbangtrans.wordpress.com/>
+
+Chang, W., Cheng, J., Allaire, J. J., Sievert, C., Schloerke, B., Aden-Buie, G., Xie, Y., Allen, J., McPherson, J., Dipert, A., & Borges, B. (2026). *shiny: Web application framework for R* (versión 1.15.0) [Paquete de R]. <https://doi.org/10.32614/CRAN.package.shiny>
+
+Cheng, J., Chang, W., Reid, S., Brown, J., Trower, B., & Peslyak, A. (2026). *httpuv: HTTP and WebSocket server library* (versión 1.6.17) [Paquete de R]. <https://doi.org/10.32614/CRAN.package.httpuv>
+
+Lorre, C., & Prady, B. (Productores ejecutivos). (2007–2019). *The Big Bang Theory* [Serie de televisión]. Chuck Lorre Productions; Warner Bros. Television.
+
+Ooms, J. (2014). *The jsonlite package: A practical and consistent mapping between JSON data and R objects* [Prepublicación]. arXiv. <https://arxiv.org/abs/1403.2805>
+
+Ooms, J. (2026a). *curl: A modern and flexible web client for R* (versión 8.2.0) [Paquete de R]. <https://doi.org/10.32614/CRAN.package.curl>
+
+Ooms, J. (2026b). *openssl: Toolkit for encryption, signatures and certificates based on OpenSSL* (versión 2.6.0) [Paquete de R]. <https://doi.org/10.32614/CRAN.package.openssl>
+
+OpenAI. (s. f.-a). *About ChatGPT Pro tiers*. Recuperado el 28 de noviembre de 2026, de <https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers>
+
+OpenAI. (s. f.-b). *GPT-6.1 Terra*. Recuperado el 28 de noviembre de 2026, de <https://developers.openai.com/api/docs/models/gpt-6.1-terra>
+
+OpenAI. (s. f.-c). *What is ChatGPT Plus?* Recuperado el 28 de noviembre de 2026, de <https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus>
+
+OpenAI. (2026). *ChatGPT* [Modelo de lenguaje de gran escala]. <https://chatgpt.com/>
+
+OpenSubtitles. (s. f.). *OpenSubtitles: Subtitles search*. Recuperado el 6 de noviembre de 2026, de <https://www.opensubtitles.org/en/search/subs>
+
+Posit Software, PBC. (2026). *Quarto: An open-source scientific and technical publishing system* (versión 1.9.38) [Software]. <https://quarto.org/>
+
+R Core Team. (2026). *R: A language and environment for statistical computing* [Software]. R Foundation for Statistical Computing. <https://doi.org/10.32614/R.manuals>
+
+Wickham, H. (2026). *httr2: Perform HTTP requests and process the responses* (versión 1.3.0) [Paquete de R]. <https://doi.org/10.32614/CRAN.package.httr2>
+
+Wickham, H., Averick, M., Bryan, J., Chang, W., McGowan, L. D., François, R., Grolemund, G., Hayes, A., Henry, L., Hester, J., Kuhn, M., Pedersen, T. L., Miller, E., Bache, S. M., Müller, K., Ooms, J., Robinson, D., Seidel, D. P., Spinu, V., … Yutani, H. (2019). Welcome to the tidyverse. *Journal of Open Source Software, 4*(43), 1686. <https://doi.org/10.21105/joss.01686>
+
+Wickham, H., & Henry, L. (2026). *purrr: Functional programming tools* (versión 1.2.2) [Paquete de R]. <https://doi.org/10.32614/CRAN.package.purrr>
+
+# Anexos
+
+Repositorio del proyecto: [StoryTrack en GitHub](https://github.com/dylanmega2016-design/StoryTrack).
+
+## Respuestas completas de la validación temporal
+```{r}
+#| label: tbl-validacion-temporal-completa
+#| tbl-cap: "Respuestas completas generadas por StoryTrack durante la validación temporal"
+#| tbl-pos: H
+#| echo: false
+#| warning: false
+#| message: false
+
+crear.tabla(
+  resultados.temporales$Pregunta,
+  resultados.temporales$Respuesta
+)
+```
+
+## Respuestas completas de la validación de preguntas concretas
+
+```{r}
+#| label: tbl-validacion-concretas-completa
+#| tbl-cap: "Respuestas completas a preguntas concretas generadas por StoryTrack"
+#| tbl-pos: H
+
+crear.tabla(
+  resultados.concretos$Pregunta,
+  resultados.concretos$Respuesta,
+  ancho = c(0.40, 0.60)
+)
+```
+
+
