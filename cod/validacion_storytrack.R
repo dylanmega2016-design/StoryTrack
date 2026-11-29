@@ -13,7 +13,7 @@ crear.tabla <- function(preguntas, respuestas){
   
   tabla <- data.frame(
     Pregunta = preguntas,
-    Respuesta = respuestas,
+    Respuesta = gsub("**", "", respuestas, fixed = TRUE),
     row.names = NULL
   )
   
