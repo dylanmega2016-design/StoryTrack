@@ -92,7 +92,7 @@ Para restringir la información según el progreso del usuario, se implementó S
 
 El filtrado se realiza en dos etapas. Primero, la aplicación selecciona los subtítulos de los episodios marcados como vistos y, cuando corresponde, del episodio visto parcialmente. Luego, filtrar.historia() aplica el límite de temporada, episodio y tiempo, convirtiendo las marcas temporales a segundos para compararlas.
 
-Aunque este procedimiento restringe la información enviada al modelo, no garantiza por sí solo que las respuestas generadas estén libres de *spoilers*, por lo cual se generan pruebas específicas.
+Aunque este procedimiento restringe la información enviada al modelo, no garantiza por sí solo que las respuestas generadas estén libres de *spoilers*, por lo que se realizaron pruebas específicas.
 
 ## Creación del contexto
 
