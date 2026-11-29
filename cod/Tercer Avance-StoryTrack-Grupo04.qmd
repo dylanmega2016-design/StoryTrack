@@ -441,7 +441,7 @@ Sin embargo, este resultado debe interpretarse con cautela. En la validación te
 
 ## Evidencias gráficas del funcionamiento de StoryTrack
 
-![Selección del progreso del usuario en StoryTrack. Fuente: elaboración propia mediante StoryTrack.](../res/selección.progreso.png){#fig-progreso width=50% fig-pos="H"}
+![Selección del progreso del usuario en StoryTrack. Fuente: elaboración propia mediante StoryTrack.](../res/seleccion.progreso.png){#fig-progreso width=50% fig-pos="H"}
 
 ![*Recap* generado por StoryTrack hasta T1:E4, minuto 10:00. Fuente: elaboración propia mediante StoryTrack.](../res/recap.E4.png){#fig-recap-e4 width=48% fig-pos="H"}
 
