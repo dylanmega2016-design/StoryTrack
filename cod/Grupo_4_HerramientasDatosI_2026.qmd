@@ -345,7 +345,7 @@ crear.tabla(
   )
 ```
 
-La @tbl-preguntas-concretas presenta los resultados de diez preguntas orientadas a recuperar información específica de la primera temporada de *The Big Bang Theory*. Según la verificación de los integrantes del grupo, las diez respuestas fueron correctas (100%). Además, StoryTrack corrigió una premisa errónea, al distinguir que Leonard es intolerante a la lactosa y no alérgico, y reconoció que los datos no permiten confirmar la fluidez de Howard en todos los idiomas mencionados. Esto indica que la aplicación puede señalar los límites de la información disponible en lugar de completar los vacíos. Sin embargo, al tratarse de solo diez preguntas, este porcentaje no representa la precisión general de la aplicación. Las respuestas completas se conservan en la @tbl-validacion-concretas-completa del anexo.
+La @tbl-preguntas-concretas presenta los resultados de diez preguntas orientadas a recuperar información específica de la primera temporada de *The Big Bang Theory*. Según la verificación de los integrantes del grupo, las diez respuestas fueron correctas (100 %). Además, StoryTrack corrigió una premisa errónea, al distinguir que Leonard es intolerante a la lactosa y no alérgico, y reconoció que los datos no permiten confirmar la fluidez de Howard en todos los idiomas mencionados. Esto indica que la aplicación puede señalar los límites de la información disponible en lugar de completar los vacíos. Sin embargo, al tratarse de solo diez preguntas, este porcentaje no representa la precisión general de la aplicación. Las respuestas completas se conservan en la @tbl-validacion-concretas-completa del anexo.
 
 ## Validación de la precisión temporal
 
