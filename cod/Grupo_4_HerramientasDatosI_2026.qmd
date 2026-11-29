@@ -102,7 +102,7 @@ Los registros se unen mediante saltos de línea. Esta función organiza la infor
 
 ## Desarrollo de la aplicación en Shiny 
 
-Se desarrolló una aplicación interactiva mediante el paquete shiny (Chang et al., 2026) de R, cuya estructura principal se encuentra en el archivo app.R. Incluye un catálogo de series, selección de temporadas y episodios y seguimiento del progreso del usuario. Aunque aparecen otras series como ejemplos, el procesamiento funcional se limita a la primera temporada de *The Big Bang Theory*.
+Se desarrolló una aplicación interactiva mediante el paquete shiny (Chang et al., 2026) de R, cuya estructura principal se encuentra en el archivo app.R. Incluye un catálogo de series, selección de temporadas y episodios, y seguimiento del progreso del usuario. Aunque aparecen otras series como ejemplos, el procesamiento funcional se limita a la primera temporada de *The Big Bang Theory*.
 
 La interfaz permite marcar episodios como vistos completamente, parcialmente o no vistos, indicar el minuto alcanzado y visualizar barras de progreso. Esta información se administra mediante estructuras reactivas de Shiny.
 
