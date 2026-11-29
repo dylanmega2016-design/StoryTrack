@@ -28,7 +28,7 @@ Desarrollar y evaluar una aplicación interactiva mediante R y Shiny que permita
 - `data/`: subtítulos originales, procesados y resultados de validación.
 - `info/`: documentación del proyecto.
 - `config/`: archivos de configuración.
-- `res/`: imágenes y recursos gráficos.
+- `res/`: capturas de la aplicación e informe final en PDF.
 
 ## Requisitos
 
@@ -84,7 +84,7 @@ Las credenciales de autorización se almacenan localmente y no deben incorporars
 
 ## Generación del informe
 
-Abrir el archivo `cod/Tercer Avance-StoryTrack-Grupo04.qmd` y presionar Render en RStudio.
+Abrir el archivo `cod/Grupo_4_HerramientasDatosI_2026.qmd` y presionar Render en RStudio. Quarto genera el PDF en `cod/`; la versión final del informe se guarda en `res/`.
 
 El informe utiliza los resultados de validación previamente almacenados en los archivos CSV de la carpeta `data/`, por lo que no es necesario generar nuevamente las consultas.
 
