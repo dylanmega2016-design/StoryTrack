@@ -118,7 +118,7 @@ Cuando el usuario solicita un resumen o formula una pregunta, la aplicación env
 
 Para evaluar las respuestas generadas por StoryTrack, se utilizaron los paquetes *tidyverse* (Wickham et al., 2019) y *purrr* (Wickham & Henry, 2026), los cuales permitieron automatizar las consultas y organizar los resultados. Asimismo, se empleó el paquete *tinytable* (Arel-Bundock, 2026) para la construcción y presentación de las tablas. Finalmente, se utilizó Quarto (Posit Software, PBC, 2026) para integrar el código, los resultados y su interpretación en un documento reproducible.
 
-La validación se realizó con dos conjuntos de diez preguntas: preguntas concretas sobre personajes y acontecimientos, y preguntas de localización temporal (episodio y minuto). Las respuestas se generaron con la función generar.respuestas() del script 05_validar.storytrack.R, con acceso a los 17 episodios, una única consulta por pregunta e instrucciones que solicitaban respuestas de máximo dos oraciones, y se almacenaron en archivos CSV. La aplicación utiliza el modelo predeterminado disponible en la cuenta de ChatGPT, por lo que no se registró la versión específica del modelo. Cada respuesta se consideró correcta si coincidía con lo ocurrido en la serie, según el conocimiento de los integrantes del grupo, quienes han visto la primera temporada. Se reconoce que se trata de una validación manual. 
+La validación se realizó con dos conjuntos de diez preguntas: preguntas concretas sobre personajes y acontecimientos, y preguntas de localización temporal (episodio y minuto). Las respuestas se generaron con la función generar.respuestas() del script 05_validar.storytrack.R, con acceso a los 17 episodios, una única consulta por pregunta e instrucciones que solicitaban respuestas de máximo dos oraciones, y se almacenaron en archivos CSV. La aplicación utiliza el modelo predeterminado disponible en la cuenta de ChatGPT, por lo que no se registró la versión específica del modelo. Cada respuesta se consideró correcta si coincidía con lo ocurrido en la serie, según el conocimiento de los integrantes del grupo, quienes han visto la primera temporada; los minutos se contrastaron además con los episodios. Se reconoce que se trata de una validación manual. 
 
 # Resultados
 
@@ -371,7 +371,7 @@ preguntas.temporales <- c(
 
 ```{r}
 #| label: tbl-precision-temporal-resumida
-#| tbl-cap: "Identificación temporal de acontecimientos mediante StoryTrack (10 de 10 evaluadas como correctas)"
+#| tbl-cap: "Identificación temporal de acontecimientos mediante StoryTrack (10 de 10 según los subtítulos; 9 de 10 según el video)"
 #| tbl-pos: H
 #| echo: false
 #| warning: false
@@ -408,7 +408,7 @@ crear.tabla(
 )
 ```
 
-La @tbl-precision-temporal-resumida presenta los resultados de diez preguntas orientadas a localizar acontecimientos de la primera temporada de *The Big Bang Theory*. Según la verificación de los integrantes del grupo, StoryTrack obtuvo diez respuestas correctas (100 %). En el caso del despido de Sheldon, la serie no muestra la escena; StoryTrack indicó el momento en que se menciona (02:36) y aclaró que el despido no aparece directamente, lo que muestra que distingue entre acontecimientos mostrados y acontecimientos solo mencionados. Además, los minutos reportados provienen de las marcas temporales de los mismos subtítulos, por lo que esta prueba confirma que el modelo localiza la información dentro del contexto, pero no valida de forma independiente la sincronización con el video. Al igual que en las preguntas concretas, parte de estos aciertos podría deberse al conocimiento previo del modelo sobre la serie. Las respuestas completas se conservan en la @tbl-validacion-temporal-completa del anexo.
+La @tbl-precision-temporal-resumida presenta los resultados de diez preguntas orientadas a localizar acontecimientos de la primera temporada de *The Big Bang Theory*. Según la verificación del grupo, StoryTrack acertó diez según los subtítulos y nueve (90 %) según el video. En el caso del despido de Sheldon, la serie no muestra la escena; StoryTrack indicó el momento en que se menciona (02:36) y aclaró que el despido no aparece directamente, lo que muestra que distingue entre acontecimientos mostrados y acontecimientos solo mencionados. La diferencia está en el E13: los minutos provienen de los subtítulos, sincronizados con otra versión del episodio, por lo que en el video la competencia aparece con unos 3 minutos de diferencia; el procesamiento no alteró los tiempos. Al igual que en las preguntas concretas, parte de estos aciertos podría deberse al conocimiento previo del modelo sobre la serie. Las respuestas completas se conservan en la @tbl-validacion-temporal-completa del anexo.
 
 ## Selección de capítulos y temporadas en Shiny
 
